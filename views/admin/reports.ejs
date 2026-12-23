@@ -1,0 +1,558 @@
+<%# FILE GUIDE: ကျောင်းစာရင်းများ၏ အစီရင်ခံစာနှင့် အနှစ်ချုပ်များ။ %>
+
+<!doctype html>
+<html lang="my">
+
+<head>
+    <!-- မြန်မာစာနှင့် Unicode စာလုံးများ မှန်ကန်စွာပြသရန် -->
+    <meta charset="utf-8">
+
+    <!-- ဖုန်း၊ Tablet နှင့် ကွန်ပျူတာများအတွက် Responsive ဖြစ်စေရန် -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Browser Tab တွင် ပြသမည့် ခေါင်းစဉ် -->
+    <title>စာရင်းဇယား / Chart</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome Icon များ -->
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Chart.js ဖြင့် Chart များ ဖန်တီးရန် -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* စာမျက်နှာတစ်ခုလုံး၏ နောက်ခံနှင့် စာသားအရောင် */
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* အချက်အလက်များကို ထည့်သွင်းပြသမည့် Card များ */
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+        }
+
+        /* Dropdown ရွေးချယ်မှုများ၏ ပုံစံ */
+        .form-select {
+            background: #0f172a;
+            color: #fff;
+            border-color: #475569;
+        }
+
+        /* အရေးမကြီးသော ရှင်းလင်းချက်စာသားများ */
+        .muted {
+            color: #94a3b8;
+        }
+
+        /* Chart ပြသမည့် နေရာ၏ အမြင့် */
+        .chart-wrap {
+            height: 360px;
+            position: relative;
+        }
+
+        /* စုစုပေါင်းအချက်အလက် Card များ */
+        .stat {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- စာမျက်နှာ၏ အဓိကအကြောင်းအရာ -->
+    <main class="container py-4" style="max-width: 1100px">
+
+        <!-- ခေါင်းစဉ်နှင့် Dashboard ခလုတ် -->
+        <div
+            class="d-flex justify-content-between align-items-center
+                   flex-wrap gap-2 mb-4"
+        >
+
+            <div>
+                <!-- Chart Icon နှင့် ခေါင်းစဉ် -->
+                <h2>
+                    <i class="fa-solid fa-chart-pie text-info me-2"></i>
+                    စာရင်းဇယား / Chart
+                </h2>
+
+                <!-- စာမျက်နှာ၏ ရည်ရွယ်ချက် -->
+                <p class="muted mb-0">
+                    စာရင်းတစ်ခုကို ရွေးပြီးမှ Chart နဲ့
+                    အချက်အလက်တွေ ပြသပါမယ်။
+                </p>
+            </div>
+
+            <!-- Admin Dashboard သို့ ပြန်သွားရန် -->
+            <a href="/admin" class="btn btn-outline-light">
+                Dashboard
+            </a>
+
+        </div>
+
+        <!-- စာရင်းနှင့် Chart အမျိုးအစား ရွေးချယ်ရန် -->
+        <section class="card p-4 mb-4">
+
+            <div class="row g-3">
+
+                <!-- စာရင်းအမျိုးအစား ရွေးချယ်ရန် -->
+                <div class="col-md-6">
+
+                    <label for="dataset" class="form-label">
+                        စာရင်းအမျိုးအစား
+                    </label>
+
+                    <select class="form-select" id="dataset">
+
+                        <!--
+                            EJS Loop
+
+                            configs Object ထဲရှိ စာရင်းအမျိုးအစားများကို
+                            Dropdown Option များအဖြစ် ပြသမည်။
+
+                            key = စာရင်း၏ Key
+                            cfg = သက်ဆိုင်ရာ စာရင်း၏ Configuration
+                        -->
+                        <% Object.entries(configs).forEach(([key, cfg]) => { %>
+
+                            <option
+                                value="<%= key %>"
+                                <%= selected === key ? 'selected' : '' %>
+                            >
+                                <%= cfg.title %>
+                            </option>
+
+                        <% }) %>
+
+                    </select>
+                </div>
+
+                <!-- Chart အမျိုးအစား ရွေးချယ်ရန် -->
+                <div class="col-md-6">
+
+                    <label for="chartType" class="form-label">
+                        Chart အမျိုးအစား
+                    </label>
+
+                    <select class="form-select" id="chartType">
+
+                        <!-- Doughnut Chart -->
+                        <option value="doughnut">
+                            Pie / Doughnut
+                        </option>
+
+                        <!-- Bar Chart -->
+                        <option value="bar">
+                            Bar Chart
+                        </option>
+
+                        <!-- Pie Chart -->
+                        <option value="pie">
+                            Pie Chart
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- စုစုပေါင်းအချက်အလက်များကို ပြသမည့် အပိုင်း -->
+        <div class="row g-3 mb-4">
+
+            <!-- လက်ရှိရွေးချယ်ထားသော စာရင်းအမည် -->
+            <div class="col-md-4">
+                <div class="stat">
+
+                    <div class="muted">
+                        ရွေးထားသောစာရင်း
+                    </div>
+
+                    <strong id="listName">-</strong>
+
+                </div>
+            </div>
+
+            <!-- စာရင်းထဲရှိ စုစုပေါင်းအရေအတွက် -->
+            <div class="col-md-4">
+                <div class="stat">
+
+                    <div class="muted">
+                        စုစုပေါင်း
+                    </div>
+
+                    <strong id="total">0</strong>
+
+                </div>
+            </div>
+
+            <!-- Chart ထဲတွင် ပြသမည့် အုပ်စုအရေအတွက် -->
+            <div class="col-md-4">
+                <div class="stat">
+
+                    <div class="muted">
+                        Chart အုပ်စုအရေအတွက်
+                    </div>
+
+                    <strong id="groups">0</strong>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Chart ပြသမည့် Card -->
+        <section class="card p-3 p-md-4">
+
+            <!-- Chart ခေါင်းစဉ်နှင့် အုပ်စုခွဲသည့် Field -->
+            <div
+                class="d-flex justify-content-between flex-wrap
+                       gap-2 mb-3"
+            >
+
+                <h5 class="mb-0">
+                    စာရင်းအချိုးအစား
+                </h5>
+
+                <!-- JavaScript မှ အလိုအလျောက် ပြောင်းလဲပေးမည် -->
+                <span class="muted small" id="fieldLabel">
+                    အချက်အလက်အလိုက် အလိုအလျောက်စုစည်းထားသည်
+                </span>
+
+            </div>
+
+            <!-- Chart.js က Chart ကို ရေးဆွဲမည့် Canvas -->
+            <div class="chart-wrap">
+                <canvas id="listChart"></canvas>
+            </div>
+
+            <!-- Chart အကြောင်း ရှင်းလင်းချက် -->
+            <p class="muted small mt-3 mb-0">
+                Chart သည် လက်ရှိ Database ထဲရှိ ရွေးချယ်ထားသော
+                စာရင်းအပေါ် မူတည်ပါသည်။
+                အုပ်စုခွဲလို့ရမည့် field မရှိပါက
+                “အခြား / မသတ်မှတ်” အဖြစ် ပြပါမည်။
+            </p>
+
+        </section>
+
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. Backend မှ EJS ဖြင့် ပေးပို့ထားသော Data များ
+        // ==========================================
+
+        /*
+         * data:
+         * စာရင်းအမျိုးအစားတစ်ခုချင်းစီအလိုက်
+         * Database မှ ရရှိထားသော အချက်အလက်များ။
+         *
+         * JSON String ထဲရှိ < သင်္ကေတကို Escape လုပ်ခြင်းဖြင့်
+         * Script အတွင်း HTML Tag အဖြစ် အဓိပ္ပာယ်ကောက်ယူမှု
+         * ဖြစ်နိုင်ခြေကို လျှော့ချပေးသည်။
+         */
+        const data = <%- JSON.stringify(data).replace(/</g, '\\u003c') %>;
+
+        /*
+         * names:
+         * စာရင်း Key တစ်ခုချင်းစီအတွက် ဖော်ပြမည့် ခေါင်းစဉ်။
+         *
+         * ဥပမာ - students: "ကျောင်းသားစာရင်း"
+         */
+        const names = <%- JSON.stringify(
+            Object.fromEntries(
+                Object.entries(configs).map(([key, value]) => [
+                    key,
+                    value.title
+                ])
+            )
+        ).replace(/</g, '\\u003c') %>;
+
+        // လက်ရှိဖန်တီးထားသော Chart ကို သိမ်းဆည်းရန်
+        let chart;
+
+
+        // ==========================================
+        // 2. Chart အတွက် အုပ်စုခွဲမည့် Field ကို ရွေးချယ်ခြင်း
+        // ==========================================
+
+        function pickGroup(row) {
+
+            /*
+             * အုပ်စုခွဲရန် ဦးစားပေးစစ်ဆေးမည့် Field များ။
+             *
+             * ပထမဦးဆုံး တန်ဖိုးရှိသော Field ကို အသုံးပြုမည်။
+             */
+            const priority = [
+                'grade',
+                'class',
+                'category',
+                'year',
+                'gender',
+                'status',
+                'school',
+                'type',
+                'result',
+                'role'
+            ];
+
+            // Field များကို အစဉ်လိုက် စစ်ဆေးခြင်း
+            for (const key of priority) {
+
+                // Field တန်ဖိုး ရှိမရှိ စစ်ဆေးရန်
+                if (
+                    row &&
+                    row[key] !== undefined &&
+                    row[key] !== null &&
+                    String(row[key]).trim() !== ''
+                ) {
+
+                    /*
+                     * ဥပမာ -
+                     * row.grade = "Grade 5"
+                     *
+                     * ရလဒ် = ["grade", "Grade 5"]
+                     */
+                    return [key, String(row[key])];
+                }
+            }
+
+            /*
+             * အုပ်စုခွဲနိုင်သော Field မရှိပါက
+             * စာရင်းတစ်ခုတည်းအဖြစ် သတ်မှတ်မည်။
+             */
+            return ['စာရင်း', 'စုစုပေါင်း'];
+        }
+
+
+        // ==========================================
+        // 3. Chart နှင့် အချက်အလက်များကို ပြသခြင်း
+        // ==========================================
+
+        function render() {
+
+            // လက်ရှိရွေးချယ်ထားသော စာရင်း Key
+            const key = document.getElementById('dataset').value;
+
+            /*
+             * ရွေးချယ်ထားသော Key အတွက် Data ရှိမရှိ စစ်ဆေးမည်။
+             * Array မဟုတ်ပါက အလွတ် Array ကို အသုံးပြုမည်။
+             */
+            const rows = Array.isArray(data[key])
+                ? data[key]
+                : [];
+
+            // အုပ်စုတစ်ခုချင်းစီ၏ အရေအတွက်ကို သိမ်းဆည်းရန်
+            const groups = {};
+
+            // အုပ်စုခွဲရာတွင် အသုံးပြုသော Field အမည်
+            let field = 'အချက်အလက်';
+
+
+            // --------------------------------------
+            // 3.1 Data များကို အုပ်စုခွဲခြင်း
+            // --------------------------------------
+
+            rows.forEach(row => {
+
+                // လက်ရှိ Row ၏ အုပ်စု Field နှင့် တန်ဖိုး
+                const [groupField, value] = pickGroup(row || {});
+
+                /*
+                 * အမှန်တကယ် Field ရှိပါက
+                 * Chart ၏ Field အမည်ကို မှတ်သားမည်။
+                 */
+                if (groupField !== 'စာရင်း') {
+                    field = groupField;
+                }
+
+                /*
+                 * အုပ်စုတစ်ခုစီ၏ အရေအတွက်ကို တိုးပေးမည်။
+                 *
+                 * ဥပမာ -
+                 * Grade 5: 10
+                 * Grade 6: 15
+                 */
+                groups[value] = (groups[value] || 0) + 1;
+            });
+
+
+            // --------------------------------------
+            // 3.2 Data မရှိသည့်အခါ ပြသရန်
+            // --------------------------------------
+
+            if (!rows.length) {
+                groups['အချက်အလက်မရှိပါ'] = 0;
+            }
+
+
+            // Chart အတွက် Label များ
+            const labels = Object.keys(groups);
+
+            // Label တစ်ခုချင်းစီ၏ အရေအတွက်များ
+            const values = Object.values(groups);
+
+
+            // --------------------------------------
+            // 3.3 အချက်အလက် Card များကို ပြောင်းလဲခြင်း
+            // --------------------------------------
+
+            // ရွေးချယ်ထားသော စာရင်းအမည်
+            document.getElementById('listName').textContent =
+                names[key] || key;
+
+            // စုစုပေါင်း အရေအတွက်
+            document.getElementById('total').textContent =
+                rows.length.toLocaleString();
+
+            // Chart အုပ်စုအရေအတွက်
+            document.getElementById('groups').textContent =
+                labels.length.toLocaleString();
+
+            // အုပ်စုခွဲရာတွင် အသုံးပြုသော Field အမည်
+            document.getElementById('fieldLabel').textContent =
+                'အုပ်စုခွဲသည့်အချက်အလက်: ' + field;
+
+
+            // --------------------------------------
+            // 3.4 Chart အသစ်တစ်ခု ဖန်တီးခြင်း
+            // --------------------------------------
+
+            // Chart ပြသမည့် Canvas Element
+            const ctx = document.getElementById('listChart');
+
+            /*
+             * Chart အဟောင်း ရှိနေပါက ဖျက်ပေးမည်။
+             * ထို့နောက် Chart အသစ်ကို ဖန်တီးမည်။
+             */
+            if (chart) {
+                chart.destroy();
+            }
+
+            // လက်ရှိရွေးချယ်ထားသော Chart အမျိုးအစား
+            const chartType =
+                document.getElementById('chartType').value;
+
+
+            // Chart.js ဖြင့် Chart ဖန်တီးခြင်း
+            chart = new Chart(ctx, {
+
+                // doughnut, bar သို့မဟုတ် pie
+                type: chartType,
+
+                // Chart ထဲတွင် ပြသမည့် Data
+                data: {
+                    labels: labels,
+
+                    datasets: [
+                        {
+                            label: 'အရေအတွက်',
+                            data: values,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+
+                // Chart ၏ ပုံစံနှင့် ပြသမှု ဆက်တင်များ
+                options: {
+                    responsive: true,
+
+                    // Chart ကို Container အမြင့်အလိုက် ပြသရန်
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        // Chart Legend စာသားအရောင်
+                        legend: {
+                            labels: {
+                                color: '#e2e8f0'
+                            }
+                        },
+
+                        // Chart ပေါ် Mouse တင်သည့်အခါ ပြသမည့်စာသား
+                        tooltip: {
+                            callbacks: {
+                                label: context =>
+                                    `${context.label}: ${context.raw} ခု`
+                            }
+                        }
+                    },
+
+                    /*
+                     * Pie နှင့် Doughnut Chart များတွင်
+                     * X/Y Axis မလိုအပ်ပါ။
+                     *
+                     * Bar Chart တွင် X/Y Axis ကို ပြသမည်။
+                     */
+                    scales: ['pie', 'doughnut'].includes(chartType)
+                        ? {}
+                        : {
+                            x: {
+                                ticks: {
+                                    color: '#cbd5e1'
+                                },
+
+                                grid: {
+                                    color: 'rgba(148,163,184,.12)'
+                                }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+
+                                ticks: {
+                                    precision: 0,
+                                    color: '#cbd5e1'
+                                },
+
+                                grid: {
+                                    color: 'rgba(148,163,184,.12)'
+                                }
+                            }
+                        }
+                }
+            });
+        }
+
+
+        // ==========================================
+        // 4. Dropdown ပြောင်းလဲသည့်အခါ Chart ပြန်ဆွဲခြင်း
+        // ==========================================
+
+        // စာရင်းအမျိုးအစား ပြောင်းလဲပါက
+        // Data နှင့် Chart ကို ပြန်လည်ပြသမည်။
+        document
+            .getElementById('dataset')
+            .addEventListener('change', render);
+
+        // Chart အမျိုးအစား ပြောင်းလဲပါက
+        // Chart အသစ်ကို ပြန်လည်ဖန်တီးမည်။
+        document
+            .getElementById('chartType')
+            .addEventListener('change', render);
+
+
+        // ==========================================
+        // 5. စာမျက်နှာစဖွင့်ချိန်တွင် Chart ပြသခြင်း
+        // ==========================================
+
+        // မူလရွေးချယ်ထားသော စာရင်းဖြင့် Chart စတင်ပြသမည်။
+        render();
+
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,105 @@
+<%# FILE GUIDE: Guide စာရင်းကို ပြသသည့် User စာမျက်နှာ။ %>
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide စာရင်း</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+body{height:100vh;height:100dvh;overflow:hidden;background:#f6f7fb;font-family:'Pyidaungsu','Myanmar Text',sans-serif;color:#1f2937;display:flex;flex-direction:column}
+.hero{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:24px 0;flex:0 0 auto;box-shadow:0 5px 18px rgba(15,23,42,.12)}
+.panel{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column;flex:1;min-height:0}
+.toolbar{padding:18px;border-bottom:1px solid #e5e7eb;position:relative;z-index:20;background:#fff;flex:0 0 auto}
+.table-wrap{height:auto;min-height:0;flex:1;overflow:auto;overflow-x:auto;border-top:1px solid #e5e7eb;position:relative;isolation:isolate}.public-table{border-collapse:separate;border-spacing:0}.public-table thead{position:relative}.public-table thead th{position:sticky !important;top:0 !important;z-index:30;background:#f8fafc;box-shadow:0 1px 0 #e2e8f0}.public-table th,.public-table td{padding:12px}
+.public-table{min-width:1100px;margin:0}
+.public-table th{font-size:.82rem;white-space:nowrap;background:#f8fafc;color:#475569;border-bottom:1px solid #e2e8f0}
+.public-table td{vertical-align:middle;white-space:nowrap}
+.public-table tbody tr:hover{background:#f8fafc}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;display:block;flex:0 0 48px}
+.avatar-empty{width:48px;height:48px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#e2e8f0;color:#64748b;font-size:20px;flex:0 0 48px}
+.name-cell{font-weight:700}
+.container.my-4{height:calc(100dvh - 112px);min-height:0;display:flex;flex-direction:column;margin-top:14px!important;margin-bottom:14px!important}.back{margin-top:10px;flex:0 0 auto}
+.table-title{font-weight:700;margin:0}
+.count{font-size:.8rem;color:#64748b}
+
+/* Stable viewport: title and controls stay still; only the table body scrolls. */
+html,body{height:100%;height:100dvh;overflow:hidden}
+body{display:flex;flex-direction:column;min-height:0}
+.hero{flex:0 0 auto;position:relative!important;top:auto!important;z-index:2}
+.container.my-4{flex:1 1 auto;height:auto!important;min-height:0;overflow:hidden;}
+.table-wrap{min-height:0;flex:1 1 auto;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.public-table thead th{top:0!important}
+</style>
+    <link rel="stylesheet" href="/css/site-stability.css">
+</head>
+<body>
+<section class="hero"><div class="container"><h1 class="fw-bold mb-2"><i class="fa-solid fa-compass me-2 text-warning"></i>Guide စာရင်း</h1><p class="mb-0 opacity-75">Admin မှ ထည့်သွင်းထားသော အချက်အလက်များ</p></div></section>
+<div class="container my-4">
+<% if (visible !== false) { %>
+<div class="panel">
+<div class="toolbar d-flex flex-wrap align-items-center justify-content-between gap-3">
+<div><h5 class="table-title">Guide စာရင်း</h5><span class="count">စုစုပေါင်း <%= (guides || []).length %> ဦး / ယောက်</span></div>
+<div style="max-width:340px;width:100%"><input id="searchBox" class="form-control" placeholder="🔍 ရှာရန်..."></div>
+</div>
+<div class="table-wrap" id="tableScroll">
+<table class="table public-table align-middle mb-0">
+<thead><tr><th>ပုံ</th><th>အမည်</th><th>တာဝန် / ရာထူး</th><th>မွေးသက္ကရာဇ်</th><th>မှတ်ပုံတင်</th><th>ဖုန်း</th><th>အတွေ့အကြုံ</th><th>လိပ်စာ</th><th>အကြောင်းအရာ</th></tr></thead>
+<tbody id="dataTableBody">
+<% if (guides && guides.length) { %>
+<% guides.forEach((item) => { %>
+<tr class="data-row">
+<td><% if (item.image) { %><img src="<%= item.image %>" class="avatar" alt="image"><% } else { %><div class="avatar-empty"><i class="fa-solid fa-user"></i></div><% } %></td>
+<td class="name-cell"><%= item.name || '-' %></td><td><%= item.role || '-' %></td><td><%= item.dateOfBirth || '-' %></td><td><%= item.nrc || '-' %></td><td><%= item.phone || '-' %></td><td><%= item.experience || '-' %></td><td><%= item.address || '-' %></td><td><%= item.bio || '-' %></td></tr>
+<% }) %>
+<% } else { %>
+<tr><td colspan="9" class="text-center py-5 text-muted">Guide စာရင်း မရှိသေးပါ။</td></tr>
+<% } %>
+</tbody></table></div><div class="pagination-row"><span class="page-info" id="pageInfo"></span><div id="pagination" class="pagination"></div></div></div>
+</div>
+<% } else { %>
+<div class="panel p-5 text-center">
+  <div class="py-5">
+    <i class="fa-solid fa-lock fa-3x text-secondary mb-3"></i>
+    <h4>အချက်အလက်များကို Admin မှ ယာယီကန့်သတ်ထားပါသည်</h4>
+    <p class="text-muted mb-0">လက်ရှိတွင် ဤစာရင်း၏ Data များကို User ဘက်တွင် မပြသထားပါ။</p>
+  </div>
+</div>
+<% } %>
+<div class="back"><a href="/" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-1"></i> ပင်မစာမျက်နှာသို့ ပြန်သွားရန်</a></div>
+</div>
+<style>
+.pagination-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px}.page-info{font-size:.82rem;color:#64748b}.pagination{display:flex;gap:5px;margin:0;flex-wrap:wrap}.page-btn{min-width:32px;height:32px;border-radius:8px;border:1px solid #dbe2ea;background:#fff;color:#334155;font-size:13px}.page-btn:hover,.page-btn.active{background:#2563eb;border-color:#2563eb;color:#fff}.page-btn:disabled{opacity:.45;cursor:not-allowed}@media(max-width:576px){.hero{padding:18px 0}.hero h1{font-size:1.35rem}.container.my-4{height:calc(100dvh - 105px)}.toolbar{padding:12px}.pagination-row{flex-direction:column;align-items:stretch}.pagination{justify-content:center}}
+</style>
+<script>
+const pageSize = 8;
+let currentPage = 1;
+function renderTable(){
+  const q = document.getElementById('searchBox').value.trim().toLowerCase();
+  const rows = Array.from(document.querySelectorAll('#dataTableBody .data-row'));
+  const filtered = rows.filter(row => row.innerText.toLowerCase().includes(q));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  currentPage = Math.min(currentPage, totalPages);
+  rows.forEach(row => row.style.display = 'none');
+  filtered.slice((currentPage-1)*pageSize, currentPage*pageSize).forEach(row => row.style.display='table-row');
+  const info=document.getElementById('pageInfo');
+  if(info) info.textContent = filtered.length ? `${(currentPage-1)*pageSize+1}-${Math.min(currentPage*pageSize,filtered.length)} / ${filtered.length}` : '0 records';
+  const nav=document.getElementById('pagination');
+  nav.innerHTML='';
+  if(totalPages<=1) return;
+  const add=(label,page,disabled=false,active=false)=>{const b=document.createElement('button');b.type='button';b.className='page-btn'+(active?' active':'');b.textContent=label;b.disabled=disabled;b.onclick=()=>{currentPage=page;renderTable();document.getElementById('tableScroll').scrollTop=0};nav.appendChild(b)};
+  add('‹',currentPage-1,currentPage===1);
+  for(let i=1;i<=totalPages;i++){
+    if(totalPages>7 && i>3 && i<totalPages-2 && Math.abs(i-currentPage)>1){
+      if(!nav.querySelector('[data-dots]')){const d=document.createElement('span');d.textContent='…';d.style.padding='6px';d.dataset.dots='1';nav.appendChild(d)}
+      continue;
+    }
+    add(String(i),i,false,i===currentPage);
+  }
+  add('›',currentPage+1,currentPage===totalPages);
+}
+document.getElementById('searchBox').addEventListener('input',function(){currentPage=1;renderTable()});
+renderTable();
+</script>
+</body></html>

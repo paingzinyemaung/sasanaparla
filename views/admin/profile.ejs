@@ -1,0 +1,137 @@
+<%# FILE GUIDE: Admin ကိုယ်ရေးအချက်အလက်နှင့် အကောင့်ဆိုင်ရာ အချက်အလက်များ။ %>
+
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <!-- မြန်မာစာနှင့် Unicode စာလုံးများ မှန်ကန်စွာပြသရန် -->
+    <meta charset="UTF-8">
+
+    <!-- ဖုန်း၊ Tablet နှင့် ကွန်ပျူတာများအတွက် Responsive ဖြစ်စေရန် -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Browser Tab တွင် ပြသမည့် ခေါင်းစဉ် -->
+    <title>Admin Profile</title>
+
+    <!-- Bootstrap CSS ကို အသုံးပြုရန် -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body class="bg-light">
+
+    <!-- အဓိကအကြောင်းအရာများကို ထည့်သွင်းမည့် Container -->
+    <div class="container py-4">
+
+        <!-- စာမျက်နှာခေါင်းစဉ်နှင့် Dashboard ခလုတ် -->
+        <div class="d-flex justify-content-between mb-3">
+
+            <!-- Admin Profile ခေါင်းစဉ် -->
+            <h3>Admin Profile</h3>
+
+            <!-- Admin Dashboard သို့ ပြန်သွားရန် -->
+            <a href="/admin" class="btn btn-secondary">
+                Dashboard
+            </a>
+
+        </div>
+
+        <!-- Profile Form ကို Card အတွင်း ထည့်သွင်းထားခြင်း -->
+        <div class="card shadow border-0 p-4">
+
+            <!--
+                Profile ပုံရှိမရှိ စစ်ဆေးခြင်း
+
+                user.profile.image ရှိပါက လက်ရှိ Profile ပုံကို ပြသမည်။
+                ပုံမရှိပါက ဤအပိုင်းကို ပြသမည်မဟုတ်ပါ။
+            -->
+            <% if (user.profile?.image) { %>
+
+                <img
+                    src="<%= user.profile.image %>"
+                    alt="Admin Profile Picture"
+                    class="rounded-circle mb-3"
+                    style="width: 110px; height: 110px; object-fit: cover;"
+                >
+
+            <% } %>
+
+            <!--
+                Profile ပြင်ဆင်သည့် Form
+
+                action = Form Data ပို့မည့် Backend Route
+                method = POST Request
+                enctype = ပုံဖိုင် Upload ပြုလုပ်နိုင်ရန်
+            -->
+            <form
+                action="/admin/profile/update"
+                method="POST"
+                enctype="multipart/form-data"
+            >
+
+                <!-- Profile ပုံအသစ် ရွေးချယ်ရန် -->
+                <input
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    class="form-control mb-3"
+                >
+
+                <!-- Admin ၏ အမည် -->
+                <input
+                    type="text"
+                    name="fullName"
+                    value="<%= user.profile?.fullName || '' %>"
+                    class="form-control mb-3"
+                    placeholder="ပိုင်ရှင်အမည်"
+                >
+
+                <!-- Admin ၏ Email လိပ်စာ -->
+                <input
+                    type="email"
+                    name="email"
+                    value="<%= user.profile?.email || '' %>"
+                    class="form-control mb-3"
+                    placeholder="Email"
+                >
+
+                <!-- Admin ၏ ဖုန်းနံပါတ် -->
+                <input
+                    type="tel"
+                    name="phone"
+                    value="<%= user.profile?.phone || '' %>"
+                    class="form-control mb-3"
+                    placeholder="Phone"
+                >
+
+                <!-- Admin ၏ နေရပ်လိပ်စာ -->
+                <textarea
+                    name="address"
+                    class="form-control mb-3"
+                    placeholder="လိပ်စာ"
+                ><%= user.profile?.address || '' %></textarea>
+
+                <!-- Admin အကြောင်း မိတ်ဆက်စာ -->
+                <textarea
+                    name="bio"
+                    class="form-control mb-3"
+                    placeholder="ပိုင်ရှင်အကြောင်း"
+                ><%= user.profile?.bio || '' %></textarea>
+
+                <!-- ပြင်ဆင်ထားသော Profile အချက်အလက်များကို သိမ်းရန် -->
+                <button type="submit" class="btn btn-primary">
+                    သိမ်းမည်
+                </button>
+
+            </form>
+            <!-- Profile Form ပြီးဆုံး -->
+
+        </div>
+        <!-- Profile Card ပြီးဆုံး -->
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,6 @@
+/* FILE GUIDE: စာမျက်နှာများအကြား မတူညီသော browser အပြုအမူများကို ညှိပေးသော အပို CSS စည်းမျဉ်းများ။ */
+/* Public website stability: prevent sideways drift and browser overscroll bounce.
+   Vertical scrolling remains available so longer pages and lists stay accessible. */
+html, body { max-width: 100%; overflow-x: clip; overscroll-behavior-x: none; }
+body { position: relative; }
+img, video, iframe, table { max-width: 100%; }

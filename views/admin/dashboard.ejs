@@ -1,0 +1,2284 @@
+<%# FILE GUIDE: Admin ၏ အဓိကစီမံခန့်ခွဲမှုမျက်နှာပြင်။ စာရင်းများ၊ Data Visibility၊ ဓာတ်ပုံ/ဗီဒီယိုနှင့် အခြားလုပ်ဆောင်ချက်များ ပါဝင်သည်။ %>
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+
+        /* =========================
+           MAIN BODY
+        ========================= */
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+        }
+
+
+        /* =========================
+           LEFT SIDEBAR
+           မူရင်း Design အတိုင်း
+        ========================= */
+
+        .sidebar {
+            background-color: #1e293b;
+            min-height: 100vh;
+            height: 100vh;
+            padding: 20px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 250px;
+            overflow: hidden;
+            z-index: 1000;
+        }
+
+        .sidebar .nav-link {
+            color: #94a3b8;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .sidebar .nav-link.active,
+        .sidebar .nav-link:hover {
+            background-color: #334155;
+            color: #38bdf8;
+        }
+
+
+        /* စာရင်းအချက်အလက်များ၏ ဘေးထွက် Menu (Flyout) */
+        .sidebar { overflow: visible; }
+        .sidebar .nav { overflow: visible; }
+        .nav-flyout-wrap { position: relative; width: 100%; }
+        .nav-flyout-trigger { width: 100%; display: flex; align-items: center; text-align: left; }
+        .nav-flyout-trigger .flyout-chevron { margin-left: auto; transition: transform .18s ease; }
+        .nav-flyout-wrap.is-open .flyout-chevron { transform: rotate(90deg); }
+        .nav-flyout-panel {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: calc(100% + 10px);
+            width: 285px;
+            padding: 10px;
+            background: #172033;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            box-shadow: 0 18px 42px rgba(0,0,0,.38);
+            z-index: 2500;
+        }
+        .nav-flyout-wrap.is-open > .nav-flyout-panel { display: block; }
+        .nav-flyout-panel .nav-link { display: flex; align-items: center; gap: 9px; white-space: normal; }
+        .nav-flyout-panel .nav-link i { width: 20px; text-align: center; }
+        .nav-flyout-heading { color: #94a3b8; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px 9px; }
+        @media (max-width: 768px) {
+            .sidebar { overflow: visible; }
+            .nav-flyout-panel {
+                position: fixed;
+                top: 50%;
+                left: 16px;
+                right: 16px;
+                width: auto;
+                max-height: 70vh;
+                overflow-y: auto;
+                transform: translateY(-50%);
+                z-index: 3000;
+                box-shadow: 0 20px 60px rgba(0,0,0,.55);
+            }
+        }
+
+
+        /* =========================
+           RIGHT MAIN AREA
+        ========================= */
+
+        .main-content {
+            margin-left: 250px;
+            width: calc(100% - 250px);
+            height: 100vh;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 28px;
+            background:
+                radial-gradient(
+                    circle at top right,
+                    rgba(56, 189, 248, 0.08),
+                    transparent 35%
+                ),
+                #0f172a;
+        }
+
+
+        /* =========================
+           TOP HEADER
+        ========================= */
+
+        .dashboard-header {
+            position: sticky;
+            top: 0;
+            z-index: 300;
+            background: linear-gradient(
+                135deg,
+                #1e293b,
+                #172033
+            );
+
+            border: 1px solid #334155;
+            border-radius: 18px;
+
+            padding: 20px 24px;
+
+            margin-bottom: 22px;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+        }
+
+        .dashboard-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .dashboard-subtitle {
+            color: #94a3b8;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .admin-badge {
+            background: rgba(37, 99, 235, 0.18);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+
+            padding: 9px 14px;
+            border-radius: 30px;
+
+            font-size: 14px;
+        }
+
+        .admin-top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .admin-top-actions .top-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .admin-top-actions .top-action:hover {
+            background: #334155;
+            color: #fff;
+        }
+
+        .admin-top-actions .top-action.logout {
+            color: #f87171;
+        }
+
+        .admin-top-actions .top-action.logout:hover {
+            color: #fecaca;
+        }
+
+
+        /* =========================
+           SEARCH BOX
+        ========================= */
+
+        .search-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+
+            padding: 16px;
+            margin-bottom: 25px;
+
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-box {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .search-box .input-group-text {
+            background: transparent;
+            border: none;
+            color: #38bdf8;
+            padding-left: 16px;
+        }
+
+        .search-box .form-control {
+            background: transparent;
+            border: none;
+            color: #fff;
+            box-shadow: none;
+        }
+
+        .search-box .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .search-box .form-control:focus {
+            background: transparent;
+            color: #fff;
+            box-shadow: none;
+        }
+
+
+        /* =========================
+           SECTION TITLE
+        ========================= */
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            font-size: 21px;
+            font-weight: 700;
+
+            margin-bottom: 18px;
+        }
+
+        .section-title i {
+            color: #38bdf8;
+        }
+
+
+        /* =========================
+           STAT CARDS
+        ========================= */
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+
+            background: linear-gradient(
+                145deg,
+                #1e293b,
+                #172033
+            );
+
+            border: 1px solid #334155;
+            border-radius: 16px;
+
+            padding: 20px;
+
+            min-height: 145px;
+
+            transition: 0.25s ease;
+
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #38bdf8;
+
+            box-shadow:
+                0 15px 35px rgba(0, 0, 0, 0.25);
+        }
+
+        .stat-card::after {
+            content: "";
+            position: absolute;
+
+            width: 90px;
+            height: 90px;
+
+            right: -25px;
+            bottom: -30px;
+
+            border-radius: 50%;
+
+            background: rgba(56, 189, 248, 0.06);
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 12px;
+
+            background: rgba(56, 189, 248, 0.12);
+
+            color: #38bdf8;
+
+            font-size: 21px;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+
+        /* =========================
+           GENERAL CARD
+        ========================= */
+
+        .content-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+
+            border-radius: 16px;
+
+            padding: 24px;
+
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+
+            margin-bottom: 20px;
+        }
+
+
+        /* =========================
+           FORM
+        ========================= */
+
+        .form-label {
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .form-control,
+        .form-select {
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: #fff;
+
+            border-radius: 10px;
+
+            padding: 10px 13px;
+        }
+
+        .form-control::placeholder {
+            color: #64748b;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background-color: #0f172a;
+            color: #fff;
+
+            border-color: #38bdf8;
+
+            box-shadow:
+                0 0 0 3px rgba(56, 189, 248, 0.12);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+        }
+
+
+        /* =========================
+           BUTTON
+        ========================= */
+
+        .btn {
+            border-radius: 9px;
+            padding: 9px 17px;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .btn-success {
+            background: #16a34a;
+            border-color: #16a34a;
+        }
+
+
+        /* =========================
+           LIST
+        ========================= */
+
+        .searchable-list {
+            margin: 0;
+        }
+
+        .search-item {
+            background: #172033 !important;
+            color: #fff !important;
+
+            border: 1px solid #334155 !important;
+
+            border-radius: 10px !important;
+
+            margin-bottom: 8px;
+
+            padding: 12px 14px;
+
+            transition: 0.2s ease;
+        }
+
+        .search-item:hover {
+            background: #233149 !important;
+            transform: translateX(3px);
+        }
+
+
+        /* =========================
+           PROFILE IMAGE
+        ========================= */
+
+        .profile-img {
+            width: 45px;
+            height: 45px;
+
+            object-fit: cover;
+
+            border-radius: 50%;
+
+            border: 2px solid #38bdf8;
+
+            flex-shrink: 0;
+        }
+
+
+        /* =========================
+           MANAGEMENT TABLES
+        ========================= */
+
+        /* Keep admin shell stable; scroll inside the selected content/table instead of the whole page. */
+        html, body { height:100%; overflow:hidden; }
+        .main-content { overscroll-behavior:contain; scrollbar-gutter:stable; }
+        .dashboard-header { position:sticky; top:0; }
+        .management-table-wrap { overscroll-behavior:contain; scrollbar-gutter:stable; max-height:min(58vh, calc(100dvh - 360px)); }
+        .management-table thead th { position:sticky; top:0; z-index:20; }
+        /* Admin section title/toolbars stay below the dashboard header while table data scrolls. */
+        .management-head { position:sticky; top:132px; z-index:24; }
+        @media(max-width:767.98px){ .main-content{margin-left:0;width:100%;padding:14px}.management-table-wrap{max-height:55dvh}.management-head{top:118px} }
+
+        .management-head {
+            position: sticky;
+            top: 0;
+            z-index: 25;
+            padding: 14px 16px;
+            margin: -2px -2px 0;
+            border-radius: 12px;
+            background: #172033;
+            border: 1px solid #334155;
+            box-shadow: 0 6px 16px rgba(0,0,0,.14);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .management-subtitle {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .management-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+
+        .visibility-list { display:flex; flex-direction:column; gap:10px; }
+        .visibility-row { display:flex; justify-content:space-between; align-items:center; gap:18px; padding:14px 16px; background:#172033; border:1px solid #334155; border-radius:12px; }
+        .visibility-row .form-check-input { width:2.8em; height:1.45em; cursor:pointer; }
+        .visibility-row .form-check-label { color:#cbd5e1; min-width:72px; }
+        .visibility-row .form-check-input:checked + .form-check-label { color:#4ade80; }
+        .visibility-row .form-check-input:not(:checked) + .form-check-label { color:#f87171; }
+
+        .record-count {
+            color: #94a3b8;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        .management-table-wrap {
+            border: 1px solid #334155;
+            border-radius: 12px;
+            overflow: auto;
+            max-height: 58vh;
+            position: relative;
+        }
+
+        .management-table {
+            margin: 0;
+            min-width: 900px;
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .management-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: #111827;
+            color: #94a3b8;
+            border-bottom: 1px solid #334155;
+            border-top: 0;
+            padding: 13px 12px;
+            font-size: 12px;
+            white-space: nowrap;
+            text-transform: uppercase;
+        }
+
+        .management-table tbody td {
+            background: #172033;
+            color: #e2e8f0;
+            border-color: #334155;
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        .management-table tbody tr:hover td {
+            background: #233149;
+        }
+
+        .management-table td strong {
+            display: block;
+            color: #f8fafc;
+        }
+
+        .management-table td small {
+            display: block;
+            color: #64748b;
+            margin-top: 2px;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .table-avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid #475569;
+        }
+
+        .actions-cell {
+            text-align: right;
+            white-space: nowrap !important;
+        }
+
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #cbd5e1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 4px;
+            transition: 0.2s ease;
+        }
+
+        .icon-btn:hover { transform: translateY(-1px); }
+        .icon-btn.view:hover { color: #38bdf8; border-color: #38bdf8; }
+        .icon-btn.edit:hover { color: #fbbf24; border-color: #fbbf24; }
+        .icon-btn.delete:hover { color: #f87171; border-color: #f87171; }
+
+        .empty-row td {
+            text-align: center;
+            color: #64748b !important;
+            padding: 35px !important;
+        }
+
+        .pagination-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .page-info {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 5px;
+            margin: 0;
+        }
+
+        .page-btn {
+            min-width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #172033;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .page-btn:hover,
+        .page-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #fff;
+        }
+
+        .admin-modal {
+            background: #1e293b;
+            color: #f8fafc;
+            border: 1px solid #334155;
+        }
+
+        .admin-modal .modal-header,
+        .admin-modal .modal-footer {
+            border-color: #334155;
+        }
+
+        .admin-modal .modal-header {
+            background: #172033;
+        }
+
+        .admin-modal .modal-body {
+            background: #1e293b;
+        }
+
+        /* Keep long Add / Update forms inside the screen. */
+        .admin-modal {
+            max-height: calc(100vh - 30px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-modal .modal-header,
+        .admin-modal .modal-footer {
+            flex: 0 0 auto;
+        }
+
+        .admin-modal .modal-body {
+            flex: 1 1 auto;
+            min-height: 0;
+            max-height: calc(100vh - 170px);
+            overflow-y: auto;
+        }
+
+        .admin-modal .modal-footer {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            background: #172033;
+        }
+
+        @media (max-width: 576px) {
+            .admin-modal {
+                max-height: calc(100vh - 16px);
+            }
+            .admin-modal .modal-body {
+                max-height: calc(100vh - 150px);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .management-toolbar,
+            .pagination-row {
+                align-items: stretch;
+                flex-direction: column;
+            }
+        }
+
+        .view-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .view-field { background: #172033; border: 1px solid #334155; border-radius: 10px; padding: 12px; }
+        .view-field span { display: block; color: #64748b; font-size: 12px; margin-bottom: 4px; }
+        .view-field strong { color: #f8fafc; font-weight: 500; word-break: break-word; }
+        @media (max-width: 576px) { .view-grid { grid-template-columns: 1fr; } }
+
+        /* =========================
+           TAB ANIMATION
+        ========================= */
+
+        .tab-pane {
+            animation: fadeIn 0.25s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 768px) {
+
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                min-height: auto;
+                overflow: visible;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+                height: auto;
+                overflow: visible;
+                padding: 16px;
+            }
+
+            .dashboard-header {
+                padding: 17px;
+            }
+
+            .dashboard-title {
+                font-size: 22px;
+            }
+
+            .admin-badge {
+                margin-top: 12px;
+            }
+
+            .stat-card {
+                min-height: 130px;
+            }
+
+        }
+
+    </style>
+
+
+<style id="simplified-admin-menu">
+#tab-photos,#photos-sec,#tab-videos,#videos-sec,#tab-news,#news-sec,#photo-stat-tile,#news-stat-tile,
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+
+        <!-- =====================================================
+             LEFT SIDEBAR
+             မူရင်းအတိုင်းထားထားသည်
+        ====================================================== -->
+
+        <div class="col-md-3 col-lg-2 sidebar">
+
+            <h5 class="text-success fw-bold mb-4">
+                <i class="fa-solid fa-school me-2"></i>
+                ကျောင်းအချက်အလက်များ
+            </h5>
+
+            <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist">
+                <button class="nav-link active text-start" id="tab-overview" data-bs-toggle="pill" data-bs-target="#overview-sec">
+                    <i class="fa-solid fa-chart-pie me-2"></i> Dashboard
+                </button>
+                <hr class="text-secondary">
+                <div class="small text-uppercase text-secondary px-2 mb-2">စာရင်း ၈ မျိုး</div>
+                <button class="nav-link text-start" id="tab-students" data-bs-toggle="pill" data-bs-target="#students-sec"><i class="fa-solid fa-user-graduate me-2"></i> ကျောင်းသားစာရင်း</button>
+                <button class="nav-link text-start" id="tab-yearly-students" data-bs-toggle="pill" data-bs-target="#yearly-students-sec"><i class="fa-solid fa-calendar-days me-2"></i> နှစ်အလိုက် ကျောင်းသားစာရင်း</button>
+                <button class="nav-link text-start" id="tab-guides" data-bs-toggle="pill" data-bs-target="#guides-sec"><i class="fa-solid fa-compass me-2"></i> ဂိုက်စာရင်း</button>
+                <button class="nav-link text-start" id="tab-university-passers" data-bs-toggle="pill" data-bs-target="#university-passers-sec"><i class="fa-solid fa-graduation-cap me-2"></i> တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူစာရင်း</button>
+                <button class="nav-link text-start" id="tab-teachers" data-bs-toggle="pill" data-bs-target="#teachers-sec"><i class="fa-solid fa-chalkboard-user me-2"></i> ဆရာ / ဆရာမစာရင်း</button>
+                <button class="nav-link text-start" id="tab-donors" data-bs-toggle="pill" data-bs-target="#donors-sec"><i class="fa-solid fa-hand-holding-dollar me-2"></i> အလှူရှင်စာရင်း</button>
+                <button class="nav-link text-start" id="tab-monks" data-bs-toggle="pill" data-bs-target="#monks-sec"><i class="fa-solid fa-user me-2"></i> ကိုရင်စာရင်း</button>
+                <button class="nav-link text-start" id="tab-nuns" data-bs-toggle="pill" data-bs-target="#nuns-sec"><i class="fa-solid fa-person-dress me-2"></i> သီလရှင်စာရင်း</button>
+                <hr class="text-secondary">
+                
+                <hr class="text-secondary">
+                <a class="nav-link text-start text-danger" href="/admin/logout"><i class="fa-solid fa-right-from-bracket me-2"></i> Logout</a>
+            </div>
+
+        </div>
+
+
+
+        <!-- =====================================================
+             RIGHT MAIN CONTENT
+        ====================================================== -->
+
+        <div class="col-md-9 col-lg-10 main-content">
+
+            <% if (typeof imported !== 'undefined' && imported) { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> Excel မှ <strong><%= imported %></strong> rows ကို Database ထဲသို့ ထည့်ပြီးပါပြီ။
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+
+            <% if (typeof visibilitySaved !== 'undefined' && visibilitySaved === 'saved') { %>
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-circle-check me-2"></i> User ဘက် Data ပြသမှု setting ကို သိမ်းပြီးပါပြီ။
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            <% } %>
+
+
+            <!-- ================= TAB CONTENT ================= -->
+
+            <div class="tab-content"
+                 id="v-pills-tabContent">
+
+
+                <!-- =================================================
+                     0. DASHBOARD OVERVIEW
+                ================================================== -->
+
+                <div class="tab-pane fade show active"
+                     id="overview-sec">
+
+
+                    <!-- ================= HEADER ================= -->
+
+                    <div class="dashboard-header">
+
+                        <div class="d-flex
+                                    justify-content-between
+                                    align-items-center
+                                    flex-wrap">
+
+                            <div>
+
+                                <h2 class="dashboard-title">
+                                    <i class="fa-solid fa-gauge-high text-info me-2"></i>
+                                    Admin Control Panel
+                                </h2>
+
+                                <div class="dashboard-subtitle">
+                                    သာသနပါလ ပရဟိတကျောင်း၏
+                                    အချက်အလက်များကို စီမံခန့်ခွဲရန်
+                                </div>
+
+                            </div>
+                            <div class="admin-top-actions"><span class="admin-badge"><i class="fa-solid fa-user-shield me-2"></i><strong><%= adminUser && adminUser.username ? adminUser.username : 'Admin' %></strong></span></div>
+                        </div>
+                    </div>
+
+
+                    <div class="section-title mb-3"><i class="fa-solid fa-chart-column me-2"></i><span>စာရင်း ၈ မျိုး အကျဉ်းချုပ်</span></div>
+                    <div class="row g-3">
+                        <% const dashboardLists = [
+                            ['students','ကျောင်းသားစာရင်း','fa-user-graduate','text-info'],
+                            ['yearlyStudents','နှစ်အလိုက် ကျောင်းသားစာရင်း','fa-calendar-days','text-primary'],
+                            ['guides','ဂိုက်စာရင်း','fa-compass','text-info'],
+                            ['universityPassers','တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူစာရင်း','fa-graduation-cap','text-warning'],
+                            ['teachers','ဆရာ / ဆရာမစာရင်း','fa-chalkboard-user','text-success'],
+                            ['donors','အလှူရှင်စာရင်း','fa-hand-holding-dollar','text-warning'],
+                            ['monks','ကိုရင်စာရင်း','fa-user','text-info'],
+                            ['nuns','သီလရှင်စာရင်း','fa-person-dress','text-danger']
+                        ]; %>
+                        <% dashboardLists.forEach(([key,label,icon,color]) => { %>
+                            <div class="col-md-6 col-xl-3">
+                                <a href="/admin?tab=<%= key === 'yearlyStudents' ? 'yearly-students' : key === 'universityPassers' ? 'university-passers' : key %>" class="stat-card d-block text-decoration-none h-100">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div><div class="stat-label"><%= label %></div>
+                                            <h3 class="stat-number <%= color %>"><%= (data[key] || []).length %></h3>
+                                            <small class="text-secondary">ဦး / ခု</small>
+                                        </div>
+                                        <div class="stat-icon"><i class="fa-solid <%= icon %>"></i></div>
+                                    </div>
+                                </a>
+                            </div>
+                        <% }) %>
+                    </div>
+
+                    <!-- USER DATA VISIBILITY -->
+                    <div class="row g-3 mt-1">
+                        <div class="col-12">
+                            <button type="button" class="stat-card w-100 text-start border-0" data-bs-toggle="modal" data-bs-target="#dataVisibilityModal" style="cursor:pointer;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <div class="stat-label">User ဘက် Data ပြသမှု ထိန်းချုပ်ရန်</div>
+                                        <h4 class="mb-1 text-info"><i class="fa-solid fa-eye-slash me-2"></i>Data Visibility Control</h4>
+                                        <small class="text-secondary">User ဘက်မှာ စာရင်း ၈ မျိုးကို ပြ / မပြ Admin ကနေ ထိန်းချုပ်နိုင်သည်</small>
+                                    </div>
+                                    <div class="stat-icon"><i class="fa-solid fa-sliders"></i></div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row g-3 mt-1">
+                        <div class="col-12">
+                            <div class="content-card">
+                                <h5 class="text-info mb-3"><i class="fa-solid fa-ellipsis me-2"></i>Other</h5>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-outline-info" href="/admin/reports"><i class="fa-solid fa-chart-pie me-1"></i>စာရင်းဇယား / Chart</a>
+                                    <a class="btn btn-outline-info" href="/admin/export/lists"><i class="fa-solid fa-file-excel me-1"></i>Excel Export</a>
+                                    <a class="btn btn-outline-info" href="/admin/print"><i class="fa-solid fa-print me-1"></i>Print / PDF</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                </div>
+
+
+
+                <!-- =================================================
+                     1. SCHOOL INFO
+                ================================================== -->
+
+                <div class="tab-pane fade"
+                     id="info-sec">
+
+                    <div class="content-card">
+
+                        <h4 class="text-info mb-4">
+
+                            <i class="fa-solid fa-circle-info me-2"></i>
+
+                            ကျောင်းအကြောင်း & ကျောင်းသမိုင်း
+
+                        </h4>
+
+
+                        <form action="/admin/update-info"
+                              method="POST">
+
+                            <div class="mb-4">
+
+                                <label class="form-label">
+                                    ကျောင်းအကြောင်း
+                                </label>
+
+                                <textarea
+                                    name="about"
+                                    class="form-control"
+                                    rows="5"><%= (typeof data !== 'undefined' && data.about) ? data.about : '' %></textarea>
+
+                            </div>
+
+
+                            <div class="mb-4">
+
+                                <label class="form-label">
+                                    ကျောင်းသမိုင်း
+                                </label>
+
+                                <textarea
+                                    name="history"
+                                    class="form-control"
+                                    rows="5"><%= (typeof data !== 'undefined' && data.history) ? data.history : '' %></textarea>
+
+                            </div>
+
+
+                            <button type="submit"
+                                    class="btn btn-success">
+
+                                <i class="fa-solid fa-save me-1"></i>
+
+                                သိမ်းဆည်းမည်
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     2. TEACHERS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="teachers-sec">
+
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div>
+                                <h4 class="mb-1"><i class="fa-solid fa-chalkboard-user me-2"></i>ဆရာ / ဆရာမ စာရင်း</h4>
+                                <div class="management-subtitle">ဆရာ / ဆရာမ အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေနိုင်ပါသည်။</div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="/admin/excel/teachers/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <form action="/admin/excel/teachers/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="teacherExcelFile" onchange="this.form.submit()">
+                                    <label for="teacherExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form>
+                                <button type="button" class="btn btn-primary" onclick="openTeacherModal()"><i class="fa-solid fa-plus me-1"></i> ဆရာထည့်ရန်</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="management-toolbar">
+                            <div class="search-box flex-grow-1">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" id="teacherSearchInput" class="form-control" placeholder="အမည်၊ ရာထူး၊ မှတ်ပုံတင်၊ ဖုန်း ရှာရန်..." oninput="filterTable('teacherTable','teacherSearchInput','teacherPagination')">
+                                </div>
+                            </div>
+                            <span class="record-count" id="teacherCount"><%= (data.teachers || []).length %> records</span>
+                        </div>
+
+                        <div class="table-responsive management-table-wrap">
+                            <table class="table management-table" id="teacherTable">
+                                <thead><tr>
+                                    <th>ပုံ</th><th>အမည်</th><th>ရာထူး</th><th>မွေးသက္ကရာဇ်</th><th>မှတ်ပုံတင်</th><th>ဖုန်း</th><th>ပညာအရည်အချင်း</th><th>Actions</th>
+                                </tr></thead>
+                                <tbody>
+                                <% if ((data.teachers || []).length) { data.teachers.forEach((teacher, index) => { %>
+                                    <tr class="search-item" data-index="<%= index %>">
+                                        <td><img src="<%= teacher.image || '/images/default-avatar.png' %>" class="table-avatar" alt="Teacher"></td>
+                                        <td><strong><%= teacher.name || '-' %></strong><small><%= teacher.email || '' %></small></td>
+                                        <td><%= teacher.position || '-' %></td><td><%= teacher.dateOfBirth || '-' %></td><td><%= teacher.nrc || '-' %></td><td><%= teacher.phone || '-' %></td><td><%= teacher.education || '-' %></td>
+                                        <td class="actions-cell">
+                                            <button class="icon-btn view" type="button" title="View" onclick="viewTeacher(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="icon-btn edit" type="button" title="Edit" onclick="openTeacherModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button>
+                                            <form action="/admin/delete-teacher/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီဆရာ / ဆရာမကို ဖျက်မှာ သေချာပါသလား?')">
+                                                <button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) } else { %>
+                                    <tr class="empty-row"><td colspan="8">ဆရာ / ဆရာမ စာရင်း မရှိသေးပါ။</td></tr>
+                                <% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-row"><span class="page-info" id="teacherPageInfo"></span><div id="teacherPagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+
+                <!-- =================================================
+                     3. GUIDES
+                ================================================== -->
+
+                <div class="tab-pane fade" id="guides-sec">
+
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div>
+                                <h4 class="mb-1"><i class="fa-solid fa-compass me-2"></i>Guide စာရင်း</h4>
+                                <div class="management-subtitle">Guide အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေနိုင်ပါသည်။</div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap"><a href="/admin/excel/guides/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <form action="/admin/excel/guides/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="guideExcelFile" onchange="this.form.submit()">
+                                    <label for="guideExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form><button type="button" class="btn btn-primary" onclick="openGuideModal()"><i class="fa-solid fa-plus me-1"></i> Guide ထည့်ရန်</button></div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="management-toolbar">
+                            <div class="search-box flex-grow-1">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" id="guideSearchInput" class="form-control" placeholder="အမည်၊ တာဝန်၊ မှတ်ပုံတင်၊ ဖုန်း ရှာရန်..." oninput="filterTable('guideTable','guideSearchInput','guidePagination')">
+                                </div>
+                            </div>
+                            <span class="record-count" id="guideCount"><%= (data.guides || []).length %> records</span>
+                        </div>
+
+                        <div class="table-responsive management-table-wrap">
+                            <table class="table management-table" id="guideTable">
+                                <thead><tr><th>ပုံ</th><th>အမည်</th><th>တာဝန်</th><th>မွေးသက္ကရာဇ်</th><th>မှတ်ပုံတင်</th><th>ဖုန်း</th><th>အတွေ့အကြုံ</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                <% if ((data.guides || []).length) { data.guides.forEach((guide, index) => { %>
+                                    <tr class="search-item" data-index="<%= index %>">
+                                        <td><img src="<%= guide.image || '/images/default-avatar.png' %>" class="table-avatar" alt="Guide"></td>
+                                        <td><strong><%= guide.name || '-' %></strong></td><td><%= guide.role || '-' %></td><td><%= guide.dateOfBirth || '-' %></td><td><%= guide.nrc || '-' %></td><td><%= guide.phone || '-' %></td><td><%= guide.experience || '-' %></td>
+                                        <td class="actions-cell">
+                                            <button class="icon-btn view" type="button" title="View" onclick="viewGuide(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="icon-btn edit" type="button" title="Edit" onclick="openGuideModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button>
+                                            <form action="/admin/delete-guide/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီ Guide ကို ဖျက်မှာ သေချာပါသလား?')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
+                                        </td>
+                                    </tr>
+                                <% }) } else { %><tr class="empty-row"><td colspan="8">Guide စာရင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-row"><span class="page-info" id="guidePageInfo"></span><div id="guidePagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+
+                <!-- =================================================
+                     4. STUDENTS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="students-sec">
+
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div>
+                                <h4 class="mb-1"><i class="fa-solid fa-user-graduate me-2"></i>ကျောင်းသား / ကျောင်းသူ စာရင်း</h4>
+                                <div class="management-subtitle">ကျောင်းသား အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေနိုင်ပါသည်။</div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap"><a href="/admin/excel/students/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <form action="/admin/excel/students/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="studentExcelFile" onchange="this.form.submit()">
+                                    <label for="studentExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form><button type="button" class="btn btn-primary" onclick="openStudentModal()"><i class="fa-solid fa-plus me-1"></i> ကျောင်းသားထည့်ရန်</button></div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="management-toolbar">
+                            <div class="search-box flex-grow-1">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" id="studentSearchInput" class="form-control" placeholder="အမည်၊ အတန်း၊ အသက်၊ မိဘအမည် ရှာရန်..." oninput="filterTable('studentTable','studentSearchInput','studentPagination')">
+                                </div>
+                            </div>
+                            <span class="record-count" id="studentCount"><%= (data.students || []).length %> records</span>
+                        </div>
+
+                        <div class="table-responsive management-table-wrap">
+                            <table class="table management-table" id="studentTable">
+                                <thead><tr><th>ပုံ</th><th>အမည်</th><th>အသက်</th><th>ကျား/မ</th><th>အတန်း</th><th>မွေးသက္ကရာဇ်</th><th>ဖခင် / မိခင်</th><th>အုပ်ထိန်းသူဖုန်း</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                <% if ((data.students || []).length) { data.students.forEach((student, index) => { %>
+                                    <tr class="search-item" data-index="<%= index %>">
+                                        <td><img src="<%= student.image || '/images/default-avatar.png' %>" class="table-avatar" alt="Student"></td>
+                                        <td><strong><%= student.name || '-' %></strong><small><%= student.address || '' %></small></td><td><%= student.age || '-' %></td><td><%= student.gender || '-' %></td><td><%= student.grade || '-' %></td><td><%= student.dateOfBirth || '-' %></td><td><%= student.fatherName || '-' %> / <%= student.motherName || '-' %></td><td><%= student.guardianPhone || '-' %></td>
+                                        <td class="actions-cell">
+                                            <button class="icon-btn view" type="button" title="View" onclick="viewStudent(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="icon-btn edit" type="button" title="Edit" onclick="openStudentModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button>
+                                            <form action="/admin/delete-student/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီကျောင်းသားကို ဖျက်မှာ သေချာပါသလား?')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
+                                        </td>
+                                    </tr>
+                                <% }) } else { %><tr class="empty-row"><td colspan="9">ကျောင်းသား စာရင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-row"><span class="page-info" id="studentPageInfo"></span><div id="studentPagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+
+                <!-- =================================================
+                     5. YEARLY STUDENTS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="yearly-students-sec">
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div>
+                                <h4 class="mb-1"><i class="fa-solid fa-calendar-days me-2"></i>နှစ်အလိုက် ကျောင်းသားစာရင်း</h4>
+                                <div class="management-subtitle">နှစ်အလိုက် ကျောင်းသားများကို တိုက်ရိုက်ထည့်နိုင်သလို Excel ဖြင့်လည်း တစ်ခါတည်းထည့်နိုင်ပါသည်။</div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="/admin/excel/yearlyStudents/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <form action="/admin/excel/yearlyStudents/import" method="POST" enctype="multipart/form-data">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="yearlyStudentExcelFile" onchange="this.form.submit()">
+                                    <label for="yearlyStudentExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form>
+                                <button type="button" class="btn btn-primary" onclick="openYearlyStudentModal()"><i class="fa-solid fa-plus me-1"></i> ကျောင်းသားထည့်ရန်</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <div class="management-toolbar">
+                            <div class="search-box flex-grow-1"><div class="input-group"><span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span><input type="text" id="yearlyStudentSearchInput" class="form-control" placeholder="နှစ်၊ အမည်၊ အတန်း ရှာရန်..." oninput="filterTable('yearlyStudentTable','yearlyStudentSearchInput','yearlyStudentPagination')"></div></div>
+                            <span class="record-count"><%= (data.yearlyStudents || []).length %> records</span>
+                        </div>
+                        <div class="table-responsive management-table-wrap"><table class="table management-table" id="yearlyStudentTable"><thead><tr><th>နှစ်</th><th>အမည်</th><th>အသက်</th><th>ကျား/မ</th><th>အတန်း</th><th>မွေးသက္ကရာဇ်</th><th>ဖုန်း</th><th>Actions</th></tr></thead><tbody>
+                        <% if ((data.yearlyStudents || []).length) { data.yearlyStudents.forEach((student,index)=>{ %><tr class="search-item" data-index="<%= index %>"><td><%= student.year || '-' %></td><td><strong><%= student.name || '-' %></strong></td><td><%= student.age || '-' %></td><td><%= student.gender || '-' %></td><td><%= student.grade || '-' %></td><td><%= student.dateOfBirth || '-' %></td><td><%= student.guardianPhone || '-' %></td><td class="actions-cell"><button class="icon-btn view" type="button" title="View" onclick="viewYearlyStudent(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button><button class="icon-btn edit" type="button" title="Update" onclick="openYearlyStudentModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button><form action="/admin/delete-yearly-student/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီကျောင်းသားစာရင်းကို ဖျက်မှာ သေချာပါသလား?')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form></td></tr><% }) } else { %><tr class="empty-row"><td colspan="8">နှစ်အလိုက် ကျောင်းသားစာရင်း မရှိသေးပါ။</td></tr><% } %></tbody></table></div><div class="pagination-row"><span class="page-info" id="yearlyStudentPageInfo"></span><div id="yearlyStudentPagination" class="pagination"></div></div>
+                    </div>
+                    
+                </div>
+
+
+                <!-- =================================================
+                     6. UNIVERSITY PASSERS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="university-passers-sec">
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div><h4 class="mb-1"><i class="fa-solid fa-graduation-cap me-2"></i>နှစ်အလိုက် တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူစာရင်း</h4><div class="management-subtitle">နှစ်အလိုက် အောင်မြင်သူများကို တိုက်ရိုက်ထည့်နိုင်သလို Excel ဖြင့်လည်း တစ်ခါတည်းထည့်နိုင်ပါသည်။</div></div>
+                            <div class="d-flex gap-2 flex-wrap"><a href="/admin/excel/universityPassers/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a><form action="/admin/excel/universityPassers/import" method="POST" enctype="multipart/form-data"><input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="universityPasserExcelFile" onchange="this.form.submit()"><label for="universityPasserExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label></form><button type="button" class="btn btn-primary" onclick="openUniversityPasserModal()"><i class="fa-solid fa-plus me-1"></i> အောင်မြင်သူထည့်ရန်</button></div>
+                        </div>
+                    </div>
+                    <div class="content-card"><div class="management-toolbar"><div class="search-box flex-grow-1"><div class="input-group"><span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span><input type="text" id="universityPasserSearchInput" class="form-control" placeholder="နှစ်၊ အမည်၊ ခုံအမှတ် ရှာရန်..." oninput="filterTable('universityPasserTable','universityPasserSearchInput','universityPasserPagination')"></div></div><span class="record-count"><%= (data.universityPassers || []).length %> records</span></div><div class="table-responsive management-table-wrap"><table class="table management-table" id="universityPasserTable"><thead><tr><th>နှစ်</th><th>အမည်</th><th>ကျား/မ</th><th>ခုံအမှတ်</th><th>ကျောင်း</th><th>ရလဒ်</th><th>Actions</th></tr></thead><tbody><% if ((data.universityPassers || []).length) { data.universityPassers.forEach((item,index)=>{ %><tr class="search-item" data-index="<%= index %>"><td><%= item.year || '-' %></td><td><strong><%= item.name || '-' %></strong></td><td><%= item.gender || '-' %></td><td><%= item.rollNumber || '-' %></td><td><%= item.school || '-' %></td><td><%= item.result || '-' %></td><td class="actions-cell"><button class="icon-btn view" type="button" title="View" onclick="viewUniversityPasser(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button><button class="icon-btn edit" type="button" title="Update" onclick="openUniversityPasserModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button><form action="/admin/delete-university-passer/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီအောင်မြင်သူစာရင်းကို ဖျက်မှာ သေချာပါသလား?')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form></td></tr><% }) } else { %><tr class="empty-row"><td colspan="7">တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူစာရင်း မရှိသေးပါ။</td></tr><% } %></tbody></table></div><div class="pagination-row"><span class="page-info" id="universityPasserPageInfo"></span><div id="universityPasserPagination" class="pagination"></div></div></div>
+                    
+                </div>
+
+
+                <!-- =================================================
+                     7. DONORS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="donors-sec">
+
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div>
+                                <h4 class="mb-1"><i class="fa-solid fa-hand-holding-dollar me-2"></i>အလှူရှင် စာရင်း</h4>
+                                <div class="management-subtitle">အလှူရှင် အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေနိုင်ပါသည်။</div>
+                            </div>
+                            <div class="d-flex gap-2 flex-wrap"><a href="/admin/excel/donors/template" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <form action="/admin/excel/donors/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="donorExcelFile" onchange="this.form.submit()">
+                                    <label for="donorExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form><button type="button" class="btn btn-primary" onclick="openDonorModal()"><i class="fa-solid fa-plus me-1"></i> အလှူရှင်ထည့်ရန်</button></div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="management-toolbar">
+                            <div class="search-box flex-grow-1">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" id="donorSearchInput" class="form-control" placeholder="အမည်၊ အလှူအမျိုးအစား၊ ငွေပမာဏ၊ ဖုန်း ရှာရန်..." oninput="filterTable('donorTable','donorSearchInput','donorPagination')">
+                                </div>
+                            </div>
+                            <span class="record-count" id="donorCount"><%= (data.donors || []).length %> records</span>
+                        </div>
+
+                        <div class="table-responsive management-table-wrap">
+                            <table class="table management-table" id="donorTable">
+                                <thead><tr><th>ပုံ</th><th>အမည်</th><th>အလှူအမျိုးအစား</th><th>ရက်စွဲ</th><th>ဖုန်း</th><th>ငွေပမာဏ</th><th>ပစ္စည်း</th><th>ရည်ရွယ်ချက်</th><th>Actions</th></tr></thead>
+                                <tbody>
+                                <% if ((data.donors || []).length) { data.donors.forEach((donor, index) => { %>
+                                    <tr class="search-item" data-index="<%= index %>">
+                                        <td><img src="<%= donor.image || '/images/default-avatar.png' %>" class="table-avatar" alt="Donor"></td>
+                                        <td><strong><%= donor.name || '-' %></strong><small><%= donor.address || '' %></small></td><td><%= donor.donorType || '-' %></td><td><%= donor.date || '-' %></td><td><%= donor.phone || '-' %></td><td><%= donor.amount || '-' %></td><td><%= donor.item || '-' %></td><td><%= donor.purpose || '-' %></td>
+                                        <td class="actions-cell">
+                                            <button class="icon-btn view" type="button" title="View" onclick="viewDonor(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-eye"></i></button>
+                                            <button class="icon-btn edit" type="button" title="Edit" onclick="openDonorModal(this.dataset.index)" data-index="<%= index %>"><i class="fa-solid fa-pen"></i></button>
+                                            <form action="/admin/delete-donor/<%= index %>" method="POST" class="d-inline" onsubmit="return confirm('ဒီအလှူရှင်စာရင်းကို ဖျက်မှာ သေချာပါသလား?')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
+                                        </td>
+                                    </tr>
+                                <% }) } else { %><tr class="empty-row"><td colspan="9">အလှူရှင် စာရင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination-row"><span class="page-info" id="donorPageInfo"></span><div id="donorPagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+
+                <!-- ================= MODALS ================= -->
+
+                <div class="modal fade" id="teacherModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal">
+                    <form id="teacherForm" action="/admin/add-teacher" method="POST" enctype="multipart/form-data">
+                        <div class="modal-header"><h5 class="modal-title" id="teacherModalTitle">ဆရာ / ဆရာမ ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body"><input type="hidden" name="recordIndex" id="teacherIndex">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label">အမည် *</label><input name="name" id="teacherName" class="form-control" required></div>
+                                <div class="col-md-6"><label class="form-label">ရာထူး / ဘာသာရပ် *</label><input name="position" id="teacherPosition" class="form-control" required></div>
+                                <div class="col-md-6"><label class="form-label">မွေးသက္ကရာဇ်</label><input type="date" name="dateOfBirth" id="teacherDateOfBirth" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">မှတ်ပုံတင်</label><input name="nrc" id="teacherNrc" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ဖုန်း</label><input name="phone" id="teacherPhone" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" id="teacherEmail" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ပညာအရည်အချင်း</label><input name="education" id="teacherEducation" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">လိပ်စာ</label><input name="address" id="teacherAddress" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">အကြောင်းအရာ</label><textarea name="bio" id="teacherBio" class="form-control" rows="3"></textarea></div>
+                                <div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" class="form-control" accept="image/*"><small class="text-secondary">Update လုပ်ရာတွင် ပုံအသစ်မရွေးလည်း ရပါသည်။</small></div>
+                            </div>
+                        </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="teacherSubmit">Save</button></div>
+                    </form>
+                </div></div></div>
+
+                <div class="modal fade" id="guideModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal">
+                    <form id="guideForm" action="/admin/add-guide" method="POST" enctype="multipart/form-data">
+                        <div class="modal-header"><h5 class="modal-title" id="guideModalTitle">Guide ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body"><input type="hidden" name="recordIndex" id="guideIndex">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label">အမည် *</label><input name="name" id="guideName" class="form-control" required></div>
+                                <div class="col-md-6"><label class="form-label">တာဝန် / အခန်းကဏ္ဍ</label><input name="role" id="guideRole" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">မွေးသက္ကရာဇ်</label><input type="date" name="dateOfBirth" id="guideDateOfBirth" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">မှတ်ပုံတင်</label><input name="nrc" id="guideNrc" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ဖုန်း</label><input name="phone" id="guidePhone" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">အတွေ့အကြုံ</label><input name="experience" id="guideExperience" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">လိပ်စာ</label><input name="address" id="guideAddress" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">အကြောင်းအရာ</label><textarea name="bio" id="guideBio" class="form-control" rows="3"></textarea></div>
+                                <div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+                            </div>
+                        </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="guideSubmit">Save</button></div>
+                    </form>
+                </div></div></div>
+
+                <div class="modal fade" id="yearlyStudentModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal"><form id="yearlyStudentForm" action="/admin/add-yearly-student" method="POST" enctype="multipart/form-data"><div class="modal-header"><h5 class="modal-title" id="yearlyStudentModalTitle">ကျောင်းသား ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" name="recordIndex" id="yearlyStudentIndex"><div class="row g-3"><div class="col-md-3"><label class="form-label">နှစ် *</label><input name="year" id="yearlyStudentYear" class="form-control" required></div><div class="col-md-5"><label class="form-label">အမည် *</label><input name="name" id="yearlyStudentName" class="form-control" required></div><div class="col-md-2"><label class="form-label">အသက်</label><input name="age" id="yearlyStudentAge" class="form-control"></div><div class="col-md-2"><label class="form-label">ကျား / မ</label><select name="gender" id="yearlyStudentGender" class="form-select"><option value="">ရွေးပါ</option><option value="ကျား">ကျား</option><option value="မ">မ</option></select></div><div class="col-md-4"><label class="form-label">မွေးသက္ကရာဇ်</label><input type="date" name="dateOfBirth" id="yearlyStudentDateOfBirth" class="form-control"></div><div class="col-md-4"><label class="form-label">အတန်း</label><input name="grade" id="yearlyStudentGrade" class="form-control"></div><div class="col-md-4"><label class="form-label">ကျောင်းဝင်ရက်</label><input type="date" name="admissionDate" id="yearlyStudentAdmissionDate" class="form-control"></div><div class="col-md-6"><label class="form-label">ဖခင်အမည်</label><input name="fatherName" id="yearlyStudentFatherName" class="form-control"></div><div class="col-md-6"><label class="form-label">မိခင်အမည်</label><input name="motherName" id="yearlyStudentMotherName" class="form-control"></div><div class="col-md-6"><label class="form-label">အုပ်ထိန်းသူဖုန်း</label><input name="guardianPhone" id="yearlyStudentGuardianPhone" class="form-control"></div><div class="col-md-6"><label class="form-label">လိပ်စာ</label><input name="address" id="yearlyStudentAddress" class="form-control"></div><div class="col-12"><label class="form-label">မှတ်ချက်</label><textarea name="notes" id="yearlyStudentNotes" class="form-control" rows="3"></textarea></div><div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" id="yearlyStudentImage" class="form-control" accept="image/*"><div class="form-text">ပုံဖိုင်ကိုပဲ ရွေးပါ။</div></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="yearlyStudentSubmit">Save</button></div></form></div></div></div>
+
+<div class="modal fade" id="universityPasserModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal"><form id="universityPasserForm" action="/admin/add-university-passer" method="POST" enctype="multipart/form-data"><div class="modal-header"><h5 class="modal-title" id="universityPasserModalTitle">အောင်မြင်သူ ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><input type="hidden" name="recordIndex" id="universityPasserIndex"><div class="row g-3"><div class="col-md-3"><label class="form-label">နှစ် *</label><input name="year" id="universityPasserYear" class="form-control" required></div><div class="col-md-5"><label class="form-label">အမည် *</label><input name="name" id="universityPasserName" class="form-control" required></div><div class="col-md-4"><label class="form-label">ကျား / မ</label><select name="gender" id="universityPasserGender" class="form-select"><option value="">ရွေးပါ</option><option value="ကျား">ကျား</option><option value="မ">မ</option></select></div><div class="col-md-4"><label class="form-label">ခုံအမှတ်</label><input name="rollNumber" id="universityPasserRollNumber" class="form-control"></div><div class="col-md-4"><label class="form-label">ကျောင်း</label><input name="school" id="universityPasserSchool" class="form-control"></div><div class="col-md-4"><label class="form-label">ရလဒ်</label><input name="result" id="universityPasserResult" class="form-control"></div><div class="col-12"><label class="form-label">မှတ်ချက်</label><textarea name="notes" id="universityPasserNotes" class="form-control" rows="3"></textarea></div><div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" id="universityPasserImage" class="form-control" accept="image/*"><div class="form-text">ပုံဖိုင်ကိုပဲ ရွေးပါ။</div></div></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="universityPasserSubmit">Save</button></div></form></div></div></div>
+
+<div class="modal fade" id="studentModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal">
+                    <form id="studentForm" action="/admin/add-student" method="POST" enctype="multipart/form-data">
+                        <div class="modal-header"><h5 class="modal-title" id="studentModalTitle">ကျောင်းသား ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body"><input type="hidden" name="recordIndex" id="studentIndex">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label">အမည် *</label><input name="name" id="studentName" class="form-control" required></div>
+                                <div class="col-md-3"><label class="form-label">အသက်</label><input type="number" name="age" id="studentAge" class="form-control"></div>
+                                <div class="col-md-3"><label class="form-label">ကျား / မ</label><select name="gender" id="studentGender" class="form-select"><option value="">ရွေးပါ</option><option value="ကျား">ကျား</option><option value="မ">မ</option></select></div>
+                                <div class="col-md-4"><label class="form-label">မွေးသက္ကရာဇ်</label><input type="date" name="dateOfBirth" id="studentDateOfBirth" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">အတန်း</label><input name="grade" id="studentGrade" class="form-control"></div>
+                                <div class="col-md-4"><label class="form-label">ကျောင်းဝင်ရက်</label><input type="date" name="admissionDate" id="studentAdmissionDate" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ဖခင်အမည်</label><input name="fatherName" id="studentFatherName" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">မိခင်အမည်</label><input name="motherName" id="studentMotherName" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">အုပ်ထိန်းသူဖုန်း</label><input name="guardianPhone" id="studentGuardianPhone" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">လိပ်စာ</label><input name="address" id="studentAddress" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">မှတ်ချက်</label><textarea name="notes" id="studentNotes" class="form-control" rows="3"></textarea></div>
+                                <div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+                            </div>
+                        </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="studentSubmit">Save</button></div>
+                    </form>
+                </div></div></div>
+
+                <div class="modal fade" id="donorModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal">
+                    <form id="donorForm" action="/admin/add-donor" method="POST" enctype="multipart/form-data">
+                        <div class="modal-header"><h5 class="modal-title" id="donorModalTitle">အလှူရှင် ထည့်ရန်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+                        <div class="modal-body"><input type="hidden" name="recordIndex" id="donorIndex">
+                            <div class="row g-3">
+                                <div class="col-md-6"><label class="form-label">အမည် *</label><input name="name" id="donorName" class="form-control" required></div>
+                                <div class="col-md-6"><label class="form-label">အလှူအမျိုးအစား</label><select name="donorType" id="donorType" class="form-select"><option value="">ရွေးပါ</option><option value="ငွေ">ငွေ</option><option value="ပစ္စည်း">ပစ္စည်း</option><option value="ငွေ + ပစ္စည်း">ငွေ + ပစ္စည်း</option></select></div>
+                                <div class="col-md-6"><label class="form-label">ရက်စွဲ</label><input type="date" name="date" id="donorDate" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ဖုန်း</label><input name="phone" id="donorPhone" class="form-control"></div>
+                                <div class="col-md-6"><label class="form-label">ငွေပမာဏ</label><input name="amount" id="donorAmount" class="form-control" type="number"></div>
+                                <div class="col-md-6"><label class="form-label">လှူဒါန်းသည့်ပစ္စည်း</label><input name="item" id="donorItem" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">လိပ်စာ</label><input name="address" id="donorAddress" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">ရည်ရွယ်ချက်</label><input name="purpose" id="donorPurpose" class="form-control"></div>
+                                <div class="col-12"><label class="form-label">မှတ်ချက်</label><textarea name="notes" id="donorNotes" class="form-control" rows="3"></textarea></div>
+                                <div class="col-12"><label class="form-label">ဓာတ်ပုံ</label><input type="file" name="image" class="form-control" accept="image/*"></div>
+                            </div>
+                        </div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary" id="donorSubmit">Save</button></div>
+                    </form>
+                </div></div></div>
+
+
+                <!-- VIDEO MANAGEMENT -->
+                <div class="tab-pane fade" id="videos-sec">
+                    <div class="content-card">
+                        <h4 class="text-info mb-4"><i class="fa-solid fa-circle-play me-2"></i> Video တင်ရန် (တစ်ဖိုင်လျှင် 1 GB အများဆုံး)</h4>
+                        <form action="/admin/videos" method="POST" enctype="multipart/form-data" class="row g-3">
+                            <div class="col-md-6"><label class="form-label">Video ခေါင်းစဉ်</label><input name="title" class="form-control" placeholder="Video ခေါင်းစဉ်" required></div>
+                            <div class="col-md-6"><label class="form-label">Video ဖိုင်</label><input type="file" name="video" class="form-control" accept="video/*" required><small class="text-muted">အများဆုံး 1 GB</small></div>
+                            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-upload me-1"></i> Video တင်မည်</button></div>
+                        </form>
+                    </div>
+                    <div class="content-card mt-4"><h5>တင်ထားသော Video များ (<%= (data.videos || []).length %>)</h5>
+                        <% (data.videos || []).slice().reverse().forEach(function(video, reverseIndex) { const index = (data.videos || []).length - 1 - reverseIndex; %>
+                            <div class="d-flex align-items-center justify-content-between gap-3 border-bottom py-3 flex-wrap">
+                                <div><strong><%= video.title || 'Video' %></strong><div class="small text-muted"><%= (Number(video.size || 0) / (1024*1024)).toFixed(1) %> MB</div></div>
+                                <video src="<%= video.url %>" controls preload="metadata" style="max-width:240px;width:100%;max-height:140px"></video>
+                                <form action="/admin/videos/<%= index %>/delete" method="POST" onsubmit="return confirm('ဒီ Video ကို ဖျက်မှာ သေချာပါသလား။')"><button class="btn btn-outline-danger btn-sm">ဖျက်မည်</button></form>
+                            </div>
+                        <% }) %>
+                        <% if (!(data.videos || []).length) { %><p class="text-muted">Video မရှိသေးပါ။</p><% } %>
+                    </div>
+                </div>
+
+                <!-- =================================================
+                     7. PHOTOS
+                ================================================== -->
+
+                <div class="tab-pane fade" id="photos-sec">
+
+                    <div class="content-card">
+                        <h4 class="text-info mb-4">
+                            <i class="fa-solid fa-image me-2"></i>
+                            ဓာတ်ပုံ တင်ရန်
+                        </h4>
+
+                        <form action="/admin/photos"
+                              method="POST"
+                              enctype="multipart/form-data"
+                              class="row g-3">
+
+                            <div class="col-md-6">
+                                <label class="form-label">ဓာတ်ပုံခေါင်းစဉ်</label>
+                                <input type="text"
+                                       name="title"
+                                       class="form-control"
+                                       placeholder="ဓာတ်ပုံခေါင်းစဉ်"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label">ဓာတ်ပုံ</label>
+                                <input type="file"
+                                       name="photo"
+                                       class="form-control"
+                                       required
+                                       accept="image/*">
+                            </div>
+
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-upload me-1"></i>
+                                    Upload တင်မည်
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="content-card mt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0">ဓာတ်ပုံ History</h5>
+                            <span class="badge bg-info text-dark">
+                                <%= (data.photos || []).length %> ပုံ
+                            </span>
+                        </div>
+
+                        <% if (data.photos && data.photos.length > 0) { %>
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>ဓာတ်ပုံ</th>
+                                            <th>ခေါင်းစဉ်</th>
+                                            <th>❤️ Likes</th>
+                                            <th class="text-end">လုပ်ဆောင်ချက်</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <% data.photos.forEach((photo, index) => { 
+                                            const likedBy = Array.isArray(photo.likedBy) ? photo.likedBy : [];
+                                            const likeCount = likedBy.length || Number(photo.likes || 0);
+                                        %>
+                                            <tr>
+                                                <td><%= index + 1 %></td>
+                                                <td>
+                                                    <img src="<%= photo.url || photo.image %>"
+                                                         alt="Photo"
+                                                         style="width:90px;height:65px;object-fit:cover;border-radius:8px;cursor:pointer;"
+                                                         data-bs-toggle="modal"
+                                                         data-bs-target="#adminPhotoModal<%= index %>">
+                                                </td>
+                                                <td><strong><%= photo.title || '-' %></strong></td>
+                                                <td>
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#photoLikesModal<%= index %>">
+                                                        <i class="fa-solid fa-heart"></i>
+                                                        <%= likeCount %>
+                                                    </button>
+                                                </td>
+                                                <td class="text-end">
+                                                    <button type="button"
+                                                            class="btn btn-sm btn-warning me-1"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#editPhotoModal<%= index %>">
+                                                        <i class="fa-solid fa-pen"></i>
+                                                        ပြင်ရန်
+                                                    </button>
+
+                                                    <form action="/admin/photos/<%= index %>/delete"
+                                                          method="POST"
+                                                          class="d-inline"
+                                                          onsubmit="return confirm('ဒီဓာတ်ပုံကို ဖျက်မှာ သေချာပါသလား?');">
+                                                        <button type="submit" class="btn btn-sm btn-danger">
+                                                            <i class="fa-solid fa-trash"></i>
+                                                            ဖျက်ရန်
+                                                        </button>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        <% }) %>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <% data.photos.forEach((photo, index) => { 
+                                const likedBy = Array.isArray(photo.likedBy) ? photo.likedBy : [];
+                            %>
+
+                                <!-- ADMIN PHOTO VIEW -->
+                                <div class="modal fade" id="adminPhotoModal<%= index %>" tabindex="-1">
+                                    <div class="modal-dialog modal-xl modal-dialog-centered">
+                                        <div class="modal-content bg-dark text-light">
+                                            <div class="modal-header border-secondary">
+                                                <h5 class="modal-title"><%= photo.title || 'ဓာတ်ပုံ' %></h5>
+                                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="text-center mb-4">
+                                                    <img src="<%= photo.url || photo.image %>"
+                                                         class="img-fluid rounded"
+                                                         style="max-height:60vh;object-fit:contain;">
+                                                </div>
+
+                                                <div class="border-top border-secondary pt-3">
+                                                    <h6 class="mb-3">
+                                                        ❤️ Like ပေးထားသူများ (<%= likedBy.length %> ဦး)
+                                                    </h6>
+
+                                                    <% if (likedBy.length > 0) { %>
+                                                        <div class="table-responsive">
+                                                            <table class="table table-dark table-hover align-middle mb-0">
+                                                                <thead>
+                                                                    <tr>
+                                                                        <th>#</th>
+                                                                        <th>User</th>
+                                                                        <th>အမည်</th>
+                                                                        <th>Email</th>
+                                                                        <th>ဖုန်း</th>
+                                                                        <th>လိပ်စာ</th>
+                                                                        <th>Like အချိန်</th>
+                                                                    </tr>
+                                                                </thead>
+                                                                <tbody>
+                                                                    <% likedBy.forEach((person, likeIndex) => { %>
+                                                                        <tr>
+                                                                            <td><%= likeIndex + 1 %></td>
+                                                                            <td><%= person.username || '-' %></td>
+                                                                            <td><%= person.fullName || '-' %></td>
+                                                                            <td><%= person.email || '-' %></td>
+                                                                            <td><%= person.phone || '-' %></td>
+                                                                            <td><%= person.address || '-' %></td>
+                                                                            <td><%= person.likedAt ? new Date(person.likedAt).toLocaleString() : '-' %></td>
+                                                                        </tr>
+                                                                    <% }) %>
+                                                                </tbody>
+                                                            </table>
+                                                        </div>
+                                                    <% } else { %>
+                                                        <div class="text-muted text-center py-3">
+                                                            ဒီဓာတ်ပုံကို ❤️ Like ပေးထားသူ မရှိသေးပါ။
+                                                        </div>
+                                                    <% } %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- EDIT PHOTO -->
+                                <div class="modal fade" id="editPhotoModal<%= index %>" tabindex="-1">
+                                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <form action="/admin/photos/<%= index %>/edit"
+                                                  method="POST"
+                                                  enctype="multipart/form-data">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">ဓာတ်ပုံပြင်ရန်</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <div class="text-center mb-3">
+                                                        <img src="<%= photo.url || photo.image %>"
+                                                             class="img-fluid rounded"
+                                                             style="max-height:250px;object-fit:contain;">
+                                                    </div>
+                                                    <label class="form-label">ဓာတ်ပုံခေါင်းစဉ်</label>
+                                                    <input type="text"
+                                                           name="title"
+                                                           class="form-control mb-3"
+                                                           value="<%= photo.title || '' %>"
+                                                           required>
+
+                                                    <label class="form-label">ဓာတ်ပုံအသစ် (မပြောင်းလိုလျှင် မရွေးပါနှင့်)</label>
+                                                    <input type="file"
+                                                           name="photo"
+                                                           class="form-control"
+                                                           accept="image/*">
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ပိတ်မည်</button>
+                                                    <button type="submit" class="btn btn-success">
+                                                        <i class="fa-solid fa-save me-1"></i>
+                                                        သိမ်းဆည်းမည်
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- LIKE HISTORY -->
+                                <div class="modal fade" id="photoLikesModal<%= index %>" tabindex="-1">
+                                    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <div>
+                                                    <h5 class="modal-title mb-1">
+                                                        ❤️ Like ပေးထားသူများ
+                                                    </h5>
+                                                    <small class="text-muted"><%= photo.title || 'ဓာတ်ပုံ' %></small>
+                                                </div>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <% if (likedBy.length > 0) { %>
+                                                    <div class="table-responsive">
+                                                        <table class="table table-bordered table-hover align-middle">
+                                                            <thead>
+                                                                <tr>
+                                                                    <th>#</th>
+                                                                    <th>User</th>
+                                                                    <th>အမည်</th>
+                                                                    <th>Email</th>
+                                                                    <th>ဖုန်း</th>
+                                                                    <th>လိပ်စာ</th>
+                                                                    <th>Like ပေးသည့်အချိန်</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <% likedBy.forEach((person, likeIndex) => { %>
+                                                                    <tr>
+                                                                        <td><%= likeIndex + 1 %></td>
+                                                                        <td><%= person.username || '-' %></td>
+                                                                        <td><%= person.fullName || '-' %></td>
+                                                                        <td><%= person.email || '-' %></td>
+                                                                        <td><%= person.phone || '-' %></td>
+                                                                        <td><%= person.address || '-' %></td>
+                                                                        <td>
+                                                                            <%= person.likedAt ? new Date(person.likedAt).toLocaleString() : '-' %>
+                                                                        </td>
+                                                                    </tr>
+                                                                <% }) %>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                <% } else { %>
+                                                    <div class="text-center py-5 text-muted">
+                                                        ဒီဓာတ်ပုံကို ❤️ Like ပေးထားသူ မရှိသေးပါ။
+                                                    </div>
+                                                <% } %>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            <% }) %>
+                        <% } else { %>
+                            <div class="text-center py-5 text-muted">
+                                ဓာတ်ပုံ မရှိသေးပါ။
+                            </div>
+                        <% } %>
+                    </div>
+                </div>
+
+
+                <!-- =================================================
+                     8. NEWS
+                ================================================== -->
+                <div class="tab-pane fade" id="news-sec">
+                    <div class="content-card">
+                        <h4 class="text-info mb-4"><i class="fa-solid fa-newspaper me-2"></i>သတင်း အသစ်တင်ရန်</h4>
+                        <form action="/admin/add-news" method="POST" enctype="multipart/form-data" class="row g-3">
+                            <div class="col-12"><input type="text" name="title" class="form-control" placeholder="သတင်းခေါင်းစဉ်" required></div>
+                            <div class="col-12"><textarea name="description" class="form-control" rows="5" placeholder="သတင်းအသေးစိတ်" required></textarea></div>
+                            <div class="col-md-6"><label class="form-label">သတင်းပုံ</label><input type="file" name="newsImage" class="form-control" accept="image/*"></div>
+                            <div class="col-12"><button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane me-1"></i>သတင်းတင်မည်</button></div>
+                        </form>
+                    </div>
+                    <div class="content-card">
+                        <div class="management-head mb-3"><div><h5 class="mb-1">တင်ထားသော သတင်းများ</h5><div class="management-subtitle">Like / Comment အရေအတွက်နှင့် သတင်းကို ပြင်၊ ဖျက်နိုင်ပါသည်။</div></div></div>
+                        <div class="table-responsive">
+                            <table class="table table-dark table-hover align-middle">
+                                <thead><tr><th>ပုံ</th><th>ရက်စွဲ</th><th>ခေါင်းစဉ်</th><th>အသေးစိတ်</th><th>Like</th><th>Comment</th><th>Action</th></tr></thead>
+                                <tbody>
+                                <% if (news && news.length) { %>
+                                    <% news.forEach((item) => { %>
+                                        <tr>
+                                            <td style="width:100px"><% if(item.image){ %><button type="button" class="p-0 border-0 bg-transparent" onclick="openNewsDetailsAdmin('<%= item._id %>')"><img src="<%= item.image %>" alt="News" style="width:76px;height:58px;object-fit:cover;border-radius:8px"></button><% } else { %><span class="text-secondary">ပုံမရှိ</span><% } %></td>
+                                            <td><%= item.date || '-' %></td><td><strong><%= item.title || '-' %></strong></td>
+                                            <td style="max-width:300px;white-space:pre-line"><%= (item.description || '-').length > 100 ? (item.description || '').slice(0,100)+'…' : (item.description || '-') %></td>
+                                            <td><i class="fa-solid fa-heart text-danger me-1"></i><%= (Array.isArray(item.likedBy) && item.likedBy.length) ? item.likedBy.length : (item.likes || 0) %></td>
+                                            <td><i class="fa-solid fa-comment text-info me-1"></i><%= Array.isArray(item.comments) ? item.comments.length : 0 %></td>
+                                            <td><div class="d-flex gap-2"><button type="button" class="btn btn-sm btn-outline-info" onclick="openNewsModal('<%= item._id %>')">Update</button><form action="/admin/delete-news/<%= item._id %>" method="POST" onsubmit="return confirm('ဒီသတင်းကို ဖျက်မှာ သေချာပါသလား?')"><button type="submit" class="btn btn-sm btn-outline-danger">Delete</button></form></div></td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %><tr><td colspan="7" class="text-center text-muted py-4">သတင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- ကိုရင်စာရင်း management: full feature parity with other admin lists -->
+                <div class="tab-pane fade" id="monks-sec">
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div><h4 class="mb-1"><i class="fa-solid fa-user me-2"></i>ကိုရင်စာရင်း</h4>
+                            <div class="management-subtitle">ကိုရင်စာရင်း အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေ၊ Excel ဖြင့် သွင်း/ထုတ်နိုင်ပါသည်။</div></div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="/admin/excel/monks/export" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <a href="/admin/excel/monks/template" class="btn btn-outline-success"><i class="fa-solid fa-download me-1"></i> Template</a>
+                                <form action="/admin/excel/monks/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="monksExcelFile" onchange="this.form.submit()">
+                                    <label for="monksExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form>
+                                <button type="button" class="btn btn-primary" onclick="document.getElementById('monksAddForm').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-plus me-1"></i> ကိုရင်စာရင်း အသစ်ထည့်ရန်</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <form id="monksAddForm" action="/admin/add-monks" method="POST" class="row g-3 mb-4">
+                            <div class="col-md-6"><label class="form-label">ဘွဲ့အမည်</label><input name="name" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">ဝါတော်</label><input name="level" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">အဖအမည်</label><input name="fatherName" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">နေရပ်လိပ်စာ</label><input name="address" class="form-control" required></div>
+                            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-save me-1"></i> သိမ်းမည်</button><button class="btn btn-secondary ms-2" type="reset">ပြန်လည်ဖြည့်မည်</button></div>
+                        </form>
+                        <div class="management-toolbar flex-wrap">
+                            <div class="search-box flex-grow-1"><div class="input-group"><span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" id="monksSearchInput" class="form-control" placeholder="ဘွဲ့အမည်၊ ဝါတော်၊ အဖအမည်၊ နေရပ်လိပ်စာ ရှာရန်..." oninput="filterTable('monksTable','monksSearchInput','monksPagination')"></div></div>
+                            <label class="d-flex align-items-center gap-2">တစ်မျက်နှာလျှင် <select class="form-select form-select-sm" style="width:90px" onchange="changeListPageSize('monksTable','monksPagination',this.value)"><option>5</option><option selected>8</option><option>10</option><option>20</option><option>50</option><option value="all">အားလုံး</option></select></label>
+                            <span class="record-count" id="monksCount"> <%= (data.monks || []).length %> records</span>
+                        </div>
+                        <form id="bulk-monks" action="/admin/bulk-delete/monks" method="POST" onsubmit="return confirm('ရွေးထားသောစာရင်းများကို ဖျက်မှာ သေချာပါသလား။')"></form>
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2"><label class="d-flex align-items-center gap-2"><input type="checkbox" onchange="toggleListSelectAll('monksTable',this.checked)"> Select အားလုံး</label><button form="bulk-monks" type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> ရွေးထားသည်များ ဖျက်ရန်</button></div>
+                            <div class="table-responsive management-table-wrap"><table class="table management-table" id="monksTable">
+                                <thead><tr><th>Select</th><th>စဉ်</th><th>ဘွဲ့အမည်</th><th>ဝါတော်</th><th>အဖအမည်</th><th>နေရပ်လိပ်စာ</th><th>Actions</th></tr></thead><tbody>
+                                <% (data.monks || []).forEach((r,i) => { %>
+                                    <tr class="search-item" data-index="<%= i %>"><td><input type="checkbox" name="indices" form="bulk-monks" value="<%= i %>" class="list-row-select"></td><td><%= i+1 %></td>
+                                    <td><input form="edit-monks-<%= i %>" class="form-control form-control-sm" name="name" value="<%= r.name || '' %>" required></td>
+                                    <td><input form="edit-monks-<%= i %>" class="form-control form-control-sm" name="level" value="<%= r.level || '' %>" required></td>
+                                    <td><input form="edit-monks-<%= i %>" class="form-control form-control-sm" name="fatherName" value="<%= r.fatherName || r.father || '' %>" required></td>
+                                    <td><input form="edit-monks-<%= i %>" class="form-control form-control-sm" name="address" value="<%= r.address || '' %>" required></td>
+                                    <td class="actions-cell"><button class="icon-btn view" type="button" title="View" onclick="viewMonasticRecord(this)" data-name="<%= r.name || '' %>" data-level="<%= r.level || '' %>" data-father="<%= r.fatherName || r.father || '' %>" data-address="<%= r.address || '' %>"><i class="fa-solid fa-eye"></i></button><form id="edit-monks-<%= i %>" action="/admin/update-monks/<%= i %>" method="POST"></form><button form="edit-monks-<%= i %>" type="submit" class="icon-btn edit" title="Save"><i class="fa-solid fa-pen"></i></button><form action="/admin/delete-monks/<%= i %>" method="POST" class="d-inline" onsubmit="return confirm('ဤစာရင်းကို ဖျက်မှာ သေချာပါသလား။')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form></td></tr>
+                                <% }) %>
+                                <% if (!(data.monks || []).length) { %><tr class="empty-row"><td colspan="7" class="text-center py-4">ကိုရင်စာရင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody></table></div>
+                            <div class="pagination-row"><span class="page-info" id="monksPageInfo"></span><div id="monksPagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+                <!-- သီလရှင်စာရင်း management: full feature parity with other admin lists -->
+                <div class="tab-pane fade" id="nuns-sec">
+                    <div class="content-card">
+                        <div class="management-head">
+                            <div><h4 class="mb-1"><i class="fa-solid fa-person-dress me-2"></i>သီလရှင်စာရင်း</h4>
+                            <div class="management-subtitle">သီလရှင်စာရင်း အချက်အလက်များကို ထည့်၊ ပြင်၊ ဖျက်၊ ရှာဖွေ၊ Excel ဖြင့် သွင်း/ထုတ်နိုင်ပါသည်။</div></div>
+                            <div class="d-flex gap-2 flex-wrap">
+                                <a href="/admin/excel/nuns/export" class="btn btn-success"><i class="fa-solid fa-file-excel me-1"></i> Export Excel</a>
+                                <a href="/admin/excel/nuns/template" class="btn btn-outline-success"><i class="fa-solid fa-download me-1"></i> Template</a>
+                                <form action="/admin/excel/nuns/import" method="POST" enctype="multipart/form-data" class="d-flex gap-2 align-items-center">
+                                    <input type="file" name="excelFile" accept=".xlsx,.xls" class="d-none" id="nunsExcelFile" onchange="this.form.submit()">
+                                    <label for="nunsExcelFile" class="btn btn-warning mb-0"><i class="fa-solid fa-file-arrow-up me-1"></i> Import Excel</label>
+                                </form>
+                                <button type="button" class="btn btn-primary" onclick="document.getElementById('nunsAddForm').scrollIntoView({behavior:'smooth'})"><i class="fa-solid fa-plus me-1"></i> သီလရှင်စာရင်း အသစ်ထည့်ရန်</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-card">
+                        <form id="nunsAddForm" action="/admin/add-nuns" method="POST" class="row g-3 mb-4">
+                            <div class="col-md-6"><label class="form-label">ဘွဲ့အမည်</label><input name="name" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">ဝါတော်</label><input name="level" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">အဖအမည်</label><input name="fatherName" class="form-control" required></div>
+                            <div class="col-md-6"><label class="form-label">နေရပ်လိပ်စာ</label><input name="address" class="form-control" required></div>
+                            <div class="col-12"><button class="btn btn-primary" type="submit"><i class="fa-solid fa-save me-1"></i> သိမ်းမည်</button><button class="btn btn-secondary ms-2" type="reset">ပြန်လည်ဖြည့်မည်</button></div>
+                        </form>
+                        <div class="management-toolbar flex-wrap">
+                            <div class="search-box flex-grow-1"><div class="input-group"><span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                <input type="text" id="nunsSearchInput" class="form-control" placeholder="ဘွဲ့အမည်၊ ဝါတော်၊ အဖအမည်၊ နေရပ်လိပ်စာ ရှာရန်..." oninput="filterTable('nunsTable','nunsSearchInput','nunsPagination')"></div></div>
+                            <label class="d-flex align-items-center gap-2">တစ်မျက်နှာလျှင် <select class="form-select form-select-sm" style="width:90px" onchange="changeListPageSize('nunsTable','nunsPagination',this.value)"><option>5</option><option selected>8</option><option>10</option><option>20</option><option>50</option><option value="all">အားလုံး</option></select></label>
+                            <span class="record-count" id="nunsCount"> <%= (data.nuns || []).length %> records</span>
+                        </div>
+                        <form id="bulk-nuns" action="/admin/bulk-delete/nuns" method="POST" onsubmit="return confirm('ရွေးထားသောစာရင်းများကို ဖျက်မှာ သေချာပါသလား။')"></form>
+                            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2"><label class="d-flex align-items-center gap-2"><input type="checkbox" onchange="toggleListSelectAll('nunsTable',this.checked)"> Select အားလုံး</label><button form="bulk-nuns" type="submit" class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash me-1"></i> ရွေးထားသည်များ ဖျက်ရန်</button></div>
+                            <div class="table-responsive management-table-wrap"><table class="table management-table" id="nunsTable">
+                                <thead><tr><th>Select</th><th>စဉ်</th><th>ဘွဲ့အမည်</th><th>ဝါတော်</th><th>အဖအမည်</th><th>နေရပ်လိပ်စာ</th><th>Actions</th></tr></thead><tbody>
+                                <% (data.nuns || []).forEach((r,i) => { %>
+                                    <tr class="search-item" data-index="<%= i %>"><td><input type="checkbox" name="indices" form="bulk-nuns" value="<%= i %>" class="list-row-select"></td><td><%= i+1 %></td>
+                                    <td><input form="edit-nuns-<%= i %>" class="form-control form-control-sm" name="name" value="<%= r.name || '' %>" required></td>
+                                    <td><input form="edit-nuns-<%= i %>" class="form-control form-control-sm" name="level" value="<%= r.level || '' %>" required></td>
+                                    <td><input form="edit-nuns-<%= i %>" class="form-control form-control-sm" name="fatherName" value="<%= r.fatherName || r.father || '' %>" required></td>
+                                    <td><input form="edit-nuns-<%= i %>" class="form-control form-control-sm" name="address" value="<%= r.address || '' %>" required></td>
+                                    <td class="actions-cell"><button class="icon-btn view" type="button" title="View" onclick="viewMonasticRecord(this)" data-name="<%= r.name || '' %>" data-level="<%= r.level || '' %>" data-father="<%= r.fatherName || r.father || '' %>" data-address="<%= r.address || '' %>"><i class="fa-solid fa-eye"></i></button><form id="edit-nuns-<%= i %>" action="/admin/update-nuns/<%= i %>" method="POST"></form><button form="edit-nuns-<%= i %>" type="submit" class="icon-btn edit" title="Save"><i class="fa-solid fa-pen"></i></button><form action="/admin/delete-nuns/<%= i %>" method="POST" class="d-inline" onsubmit="return confirm('ဤစာရင်းကို ဖျက်မှာ သေချာပါသလား။')"><button class="icon-btn delete" type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form></td></tr>
+                                <% }) %>
+                                <% if (!(data.nuns || []).length) { %><tr class="empty-row"><td colspan="7" class="text-center py-4">သီလရှင်စာရင်း မရှိသေးပါ။</td></tr><% } %>
+                                </tbody></table></div>
+                            <div class="pagination-row"><span class="page-info" id="nunsPageInfo"></span><div id="nunsPagination" class="pagination"></div></div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="modal fade" id="newsDetailsAdminModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable"><div class="modal-content admin-modal"><div class="modal-header"><h5 class="modal-title" id="newsAdminDetailTitle">သတင်းအသေးစိတ်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><img id="newsAdminDetailImage" alt="News" style="width:100%;max-height:420px;object-fit:contain;background:#020617;border-radius:10px;margin-bottom:16px"><div id="newsAdminDetailDate" class="text-secondary mb-2"></div><p id="newsAdminDetailDescription" style="white-space:pre-line"></p><div class="d-flex gap-4 border-top pt-3"><strong><i class="fa-solid fa-heart text-danger me-1"></i> Like: <span id="newsAdminDetailLikes">0</span></strong><strong><i class="fa-solid fa-comment text-info me-1"></i> Comment: <span id="newsAdminDetailCommentCount">0</span></strong></div><div id="newsAdminDetailComments" class="mt-3"></div></div></div></div></div>
+
+
+<div class="modal fade" id="newsModal" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content admin-modal">
+    <form id="newsForm" action="/admin/update-news/0" method="POST" enctype="multipart/form-data">
+        <div class="modal-header"><h5 class="modal-title">သတင်း Update</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <div class="mb-3"><label class="form-label">ခေါင်းစဉ်</label><input id="newsTitle" name="title" class="form-control" required></div>
+            <div class="mb-3"><label class="form-label">အသေးစိတ်</label><textarea id="newsDescription" name="description" class="form-control" rows="6" required></textarea></div>
+            <div><label class="form-label">ပုံအသစ် (မရွေးလည်းရ)</label><input type="file" name="newsImage" class="form-control" accept="image/*"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-primary">Update</button></div>
+    </form>
+</div></div></div>
+
+
+
+                <!-- USER DATA VISIBILITY MODAL -->
+                <div class="modal fade" id="dataVisibilityModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content admin-modal">
+                            <form action="/admin/data-visibility" method="POST">
+                                <div class="modal-header">
+                                    <h5 class="modal-title"><i class="fa-solid fa-eye-slash me-2"></i>User Data Visibility Control</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p class="text-secondary mb-3">ပိတ်ထားသောစာရင်း၏ Data ကို User ဘက်တွင် မပြဘဲ “Admin မှ အချက်အလက်များကို ယာယီကန့်သတ်ထားပါသည်” ဟု ပြမည်။ Data ကို မဖျက်ပါ။</p>
+                                    <% const vis = (data && data.dataVisibility) || {}; %>
+                                    <div class="visibility-list">
+                                        <% [
+                                            ['students','ကျောင်းသားစာရင်း','fa-user-graduate'],
+                                            ['guides','Guide စာရင်း','fa-compass'],
+                                            ['teachers','ဆရာ / ဆရာမစာရင်း','fa-chalkboard-user'],
+                                            ['donors','အလှူရှင်စာရင်း','fa-hand-holding-dollar'],
+                                            ['yearlyStudents','နှစ်အလိုက် ကျောင်းသားစာရင်း','fa-calendar-days'],
+                                            ['universityPassers','နှစ်အလိုက် တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူစာရင်း','fa-graduation-cap'],
+                                            ['monks','ကိုရင်စာရင်း','fa-user'],
+                                            ['nuns','သီလရှင်စာရင်း','fa-person-dress']
+                                        ].forEach(([key,label,icon]) => { %>
+                                            <div class="visibility-row">
+                                                <div><i class="fa-solid <%= icon %> me-2 text-info"></i><strong><%= label %></strong></div>
+                                                <div class="form-check form-switch m-0">
+                                                    <input class="form-check-input visibility-switch" type="checkbox" name="<%= key %>" id="visibility_<%= key %>" <%= vis[key] !== false ? 'checked' : '' %>>
+                                                    <label class="form-check-label" for="visibility_<%= key %>"><span class="visibility-label"><%= vis[key] !== false ? 'ဖွင့်ထား' : 'ပိတ်ထား' %></span></label>
+                                                </div>
+                                            </div>
+                                        <% }) %>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save me-1"></i> Save</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal fade" id="viewRecordModal" tabindex="-1"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content admin-modal"><div class="modal-header"><h5 class="modal-title" id="viewRecordTitle">အချက်အလက်</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body"><div id="viewRecordBody" class="view-grid"></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ပိတ်မည်</button></div></div></div></div>
+
+
+<!-- =====================================================
+     BOOTSTRAP JS
+====================================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<textarea id="teacherDataJson" hidden><%- JSON.stringify(data.teachers || []) %></textarea>
+<textarea id="guideDataJson" hidden><%- JSON.stringify(data.guides || []) %></textarea>
+<textarea id="studentDataJson" hidden><%- JSON.stringify(data.students || []) %></textarea>
+<textarea id="yearlyStudentDataJson" hidden><%- JSON.stringify(data.yearlyStudents || []) %></textarea>
+<textarea id="universityPasserDataJson" hidden><%- JSON.stringify(data.universityPassers || []) %></textarea>
+<textarea id="donorDataJson" hidden><%- JSON.stringify(data.donors || []) %></textarea>
+<textarea id="newsDataJson" hidden><%- JSON.stringify(news || []) %></textarea>
+
+<script>
+
+    const teacherData = JSON.parse(document.getElementById('teacherDataJson')?.value || '[]');
+    const guideData = JSON.parse(document.getElementById('guideDataJson')?.value || '[]');
+    const studentData = JSON.parse(document.getElementById('studentDataJson')?.value || '[]');
+    const yearlyStudentData = JSON.parse(document.getElementById('yearlyStudentDataJson')?.value || '[]');
+    const universityPasserData = JSON.parse(document.getElementById('universityPasserDataJson')?.value || '[]');
+    const donorData = JSON.parse(document.getElementById('donorDataJson')?.value || '[]');
+    const newsData = JSON.parse(document.getElementById('newsDataJson')?.value || '[]');
+
+    const defaultPageSize = 8;
+    const tablePageSizes = {};
+    const tablePages = {};
+    function getPageSize(tableId, rowCount) { const value = tablePageSizes[tableId] || defaultPageSize; return value === 'all' ? Math.max(1, rowCount) : Number(value); }
+    function changeListPageSize(tableId, paginationId, value) { tablePageSizes[tableId] = value === 'all' ? 'all' : Number(value); tablePages[tableId] = 1; renderPagination(tableId, paginationId); }
+    function toggleListSelectAll(tableId, checked) { const table=document.getElementById(tableId); if(table) table.querySelectorAll('tbody .list-row-select').forEach(box=>{ if(box.closest('tr').style.display !== 'none') box.checked=checked; }); }
+    function viewMonasticRecord(button) { const d=button.dataset; alert(`ဘွဲ့အမည်: ${d.name}\nဝါတော်: ${d.level}\nအဖအမည်: ${d.father}\nနေရပ်လိပ်စာ: ${d.address}`); }
+
+    function filterTable(tableId, inputId, paginationId) {
+        const input = document.getElementById(inputId);
+        const table = document.getElementById(tableId);
+        if (!input || !table) return;
+
+        const query = input.value.toLowerCase().trim();
+        const rows = Array.from(table.querySelectorAll('tbody tr.search-item'));
+        const matches = rows.filter(row => row.textContent.toLowerCase().includes(query));
+
+        rows.forEach(row => row.style.display = 'none');
+
+        tablePages[tableId] = 1;
+        renderPagination(tableId, paginationId, matches);
+    }
+
+    function renderPagination(tableId, paginationId, matches = null) {
+        const table = document.getElementById(tableId);
+        const pagination = document.getElementById(paginationId);
+        if (!table || !pagination) return;
+
+        const inputId = tableId.replace('Table', 'SearchInput');
+        const input = document.getElementById(inputId);
+        const query = input ? input.value.toLowerCase().trim() : '';
+        const rows = Array.from(table.querySelectorAll('tbody tr.search-item'));
+        const filtered = matches || rows.filter(row => row.textContent.toLowerCase().includes(query));
+
+        const page = tablePages[tableId] || 1;
+        const pageSize = getPageSize(tableId, filtered.length);
+        const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        const currentPage = Math.min(page, totalPages);
+        tablePages[tableId] = currentPage;
+
+        rows.forEach(row => row.style.display = 'none');
+        filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+            .forEach(row => row.style.display = 'table-row');
+
+        pagination.innerHTML = '';
+
+        if (filtered.length > 0) {
+            const from = (currentPage - 1) * pageSize + 1;
+            const to = Math.min(currentPage * pageSize, filtered.length);
+            const infoId = paginationId.replace('Pagination', 'PageInfo');
+            const info = document.getElementById(infoId);
+            if (info) info.textContent = `${from}-${to} / ${filtered.length}`;
+        } else {
+            const infoId = paginationId.replace('Pagination', 'PageInfo');
+            const info = document.getElementById(infoId);
+            if (info) info.textContent = '0 records';
+        }
+
+        if (totalPages <= 1) return;
+
+        const addButton = (label, targetPage, disabled = false, active = false) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'page-btn' + (active ? ' active' : '');
+            btn.textContent = label;
+            btn.disabled = disabled;
+            btn.onclick = () => {
+                tablePages[tableId] = targetPage;
+                renderPagination(tableId, paginationId);
+            };
+            pagination.appendChild(btn);
+        };
+
+        addButton('‹', currentPage - 1, currentPage === 1);
+
+        for (let i = 1; i <= totalPages; i++) {
+            if (totalPages > 7 && i > 3 && i < totalPages - 2 && Math.abs(i - currentPage) > 1) {
+                if (!pagination.querySelector('.dots')) {
+                    const dots = document.createElement('span');
+                    dots.className = 'page-btn dots';
+                    dots.textContent = '…';
+                    pagination.appendChild(dots);
+                }
+                continue;
+            }
+            addButton(String(i), i, false, i === currentPage);
+        }
+
+        addButton('›', currentPage + 1, currentPage === totalPages);
+    }
+
+    function showModal(id) {
+        const el = document.getElementById(id);
+        if (el) bootstrap.Modal.getOrCreateInstance(el).show();
+    }
+
+    function resetForm(formId, action, titleId, title, submitId, submitText, indexId) {
+        const form = document.getElementById(formId);
+        form.reset();
+        form.action = action;
+        document.getElementById(indexId).value = '';
+        document.getElementById(titleId).textContent = title;
+        document.getElementById(submitId).textContent = submitText;
+    }
+
+    function openTeacherModal(index = null) {
+        resetForm('teacherForm', '/admin/add-teacher', 'teacherModalTitle', 'ဆရာ / ဆရာမ ထည့်ရန်', 'teacherSubmit', 'Save', 'teacherIndex');
+        if (index !== null) {
+            const d = teacherData[index] || {};
+            const f = document.getElementById('teacherForm');
+            f.action = '/admin/update-teacher/' + index;
+            document.getElementById('teacherIndex').value = index;
+            document.getElementById('teacherModalTitle').textContent = 'ဆရာ / ဆရာမ Update လုပ်ရန်';
+            document.getElementById('teacherSubmit').textContent = 'Update';
+            setValue('teacherName', d.name); setValue('teacherPosition', d.position); setValue('teacherDateOfBirth', d.dateOfBirth);
+            setValue('teacherNrc', d.nrc); setValue('teacherPhone', d.phone); setValue('teacherEmail', d.email); setValue('teacherEducation', d.education); setValue('teacherAddress', d.address); setValue('teacherBio', d.bio);
+        }
+        showModal('teacherModal');
+    }
+
+    function openGuideModal(index = null) {
+        resetForm('guideForm', '/admin/add-guide', 'guideModalTitle', 'Guide ထည့်ရန်', 'guideSubmit', 'Save', 'guideIndex');
+        if (index !== null) {
+            const d = guideData[index] || {};
+            const f = document.getElementById('guideForm');
+            f.action = '/admin/update-guide/' + index;
+            document.getElementById('guideIndex').value = index;
+            document.getElementById('guideModalTitle').textContent = 'Guide Update လုပ်ရန်';
+            document.getElementById('guideSubmit').textContent = 'Update';
+            setValue('guideName', d.name); setValue('guideRole', d.role); setValue('guideDateOfBirth', d.dateOfBirth); setValue('guideNrc', d.nrc); setValue('guidePhone', d.phone); setValue('guideExperience', d.experience); setValue('guideAddress', d.address); setValue('guideBio', d.bio);
+        }
+        showModal('guideModal');
+    }
+
+    function openStudentModal(index = null) {
+        resetForm('studentForm', '/admin/add-student', 'studentModalTitle', 'ကျောင်းသား ထည့်ရန်', 'studentSubmit', 'Save', 'studentIndex');
+        if (index !== null) {
+            const d = studentData[index] || {};
+            const f = document.getElementById('studentForm');
+            f.action = '/admin/update-student/' + index;
+            document.getElementById('studentIndex').value = index;
+            document.getElementById('studentModalTitle').textContent = 'ကျောင်းသား Update လုပ်ရန်';
+            document.getElementById('studentSubmit').textContent = 'Update';
+            setValue('studentName', d.name); setValue('studentAge', d.age); setValue('studentGender', d.gender); setValue('studentDateOfBirth', d.dateOfBirth); setValue('studentGrade', d.grade); setValue('studentAdmissionDate', d.admissionDate); setValue('studentFatherName', d.fatherName); setValue('studentMotherName', d.motherName); setValue('studentGuardianPhone', d.guardianPhone); setValue('studentAddress', d.address); setValue('studentNotes', d.notes);
+        }
+        showModal('studentModal');
+    }
+
+    function openDonorModal(index = null) {
+        resetForm('donorForm', '/admin/add-donor', 'donorModalTitle', 'အလှူရှင် ထည့်ရန်', 'donorSubmit', 'Save', 'donorIndex');
+        if (index !== null) {
+            const d = donorData[index] || {};
+            const f = document.getElementById('donorForm');
+            f.action = '/admin/update-donor/' + index;
+            document.getElementById('donorIndex').value = index;
+            document.getElementById('donorModalTitle').textContent = 'အလှူရှင် Update လုပ်ရန်';
+            document.getElementById('donorSubmit').textContent = 'Update';
+            setValue('donorName', d.name); setValue('donorType', d.donorType); setValue('donorDate', d.date); setValue('donorPhone', d.phone); setValue('donorAmount', d.amount); setValue('donorItem', d.item); setValue('donorAddress', d.address); setValue('donorPurpose', d.purpose); setValue('donorNotes', d.notes);
+        }
+        showModal('donorModal');
+    }
+
+    function openYearlyStudentModal(index = null) {
+        resetForm('yearlyStudentForm', '/admin/add-yearly-student', 'yearlyStudentModalTitle', 'ကျောင်းသား ထည့်ရန်', 'yearlyStudentSubmit', 'Save', 'yearlyStudentIndex');
+        if (index !== null && index !== undefined) { const d = yearlyStudentData[index] || {}; const f = document.getElementById('yearlyStudentForm'); f.action='/admin/update-yearly-student/'+index; document.getElementById('yearlyStudentIndex').value=index; document.getElementById('yearlyStudentModalTitle').textContent='ကျောင်းသား Update လုပ်ရန်'; document.getElementById('yearlyStudentSubmit').textContent='Update'; setValue('yearlyStudentYear',d.year); setValue('yearlyStudentName',d.name); setValue('yearlyStudentAge',d.age); setValue('yearlyStudentGender',d.gender); setValue('yearlyStudentDateOfBirth',d.dateOfBirth); setValue('yearlyStudentGrade',d.grade); setValue('yearlyStudentAdmissionDate',d.admissionDate); setValue('yearlyStudentFatherName',d.fatherName); setValue('yearlyStudentMotherName',d.motherName); setValue('yearlyStudentGuardianPhone',d.guardianPhone); setValue('yearlyStudentAddress',d.address); setValue('yearlyStudentNotes',d.notes); }
+        showModal('yearlyStudentModal');
+    }
+
+    function openUniversityPasserModal(index = null) {
+        resetForm('universityPasserForm', '/admin/add-university-passer', 'universityPasserModalTitle', 'အောင်မြင်သူ ထည့်ရန်', 'universityPasserSubmit', 'Save', 'universityPasserIndex');
+        if (index !== null && index !== undefined) { const d = universityPasserData[index] || {}; const f = document.getElementById('universityPasserForm'); f.action='/admin/update-university-passer/'+index; document.getElementById('universityPasserIndex').value=index; document.getElementById('universityPasserModalTitle').textContent='အောင်မြင်သူ Update လုပ်ရန်'; document.getElementById('universityPasserSubmit').textContent='Update'; setValue('universityPasserYear',d.year); setValue('universityPasserName',d.name); setValue('universityPasserGender',d.gender); setValue('universityPasserRollNumber',d.rollNumber); setValue('universityPasserSchool',d.school); setValue('universityPasserResult',d.result); setValue('universityPasserNotes',d.notes); }
+        showModal('universityPasserModal');
+    }
+
+    function viewYearlyStudent(index) { const d=yearlyStudentData[index]||{}; viewRecord('နှစ်အလိုက် ကျောင်းသား အချက်အလက်', [['နှစ်',d.year],['အမည်',d.name],['အသက်',d.age],['ကျား/မ',d.gender],['မွေးသက္ကရာဇ်',d.dateOfBirth],['အတန်း',d.grade],['ကျောင်းဝင်ရက်',d.admissionDate],['ဖခင်',d.fatherName],['မိခင်',d.motherName],['အုပ်ထိန်းသူဖုန်း',d.guardianPhone],['လိပ်စာ',d.address],['လိပ်စာ',d.address],['မှတ်ချက်',d.notes],['ဓာတ်ပုံ',d.image]]); }
+    function viewUniversityPasser(index) { const d=universityPasserData[index]||{}; viewRecord('တက္ကသိုလ်ဝင်တန်း အောင်မြင်သူ အချက်အလက်', [['နှစ်',d.year],['အမည်',d.name],['ကျား/မ',d.gender],['ခုံအမှတ်',d.rollNumber],['ကျောင်း',d.school],['ရလဒ်',d.result],['မှတ်ချက်',d.notes],['ဓာတ်ပုံ',d.image]]); }
+
+
+    function openNewsDetailsAdmin(id) {
+        const d = newsData.find(x => String(x._id) === String(id));
+        if (!d) return;
+        document.getElementById('newsAdminDetailTitle').textContent = d.title || 'သတင်းအသေးစိတ်';
+        const img = document.getElementById('newsAdminDetailImage'); img.src = d.image || ''; img.style.display = d.image ? 'block' : 'none';
+        document.getElementById('newsAdminDetailDate').textContent = d.date || '';
+        document.getElementById('newsAdminDetailDescription').textContent = d.description || '';
+        const likedBy = Array.isArray(d.likedBy) ? d.likedBy : [];
+        document.getElementById('newsAdminDetailLikes').textContent = likedBy.length || Number(d.likes || 0);
+        const comments = Array.isArray(d.comments) ? d.comments : [];
+        document.getElementById('newsAdminDetailCommentCount').textContent = comments.length;
+        const box = document.getElementById('newsAdminDetailComments'); box.replaceChildren();
+        if (!comments.length) { box.textContent = 'Comment မရှိသေးပါ။'; }
+        comments.slice().reverse().forEach(c => { const row=document.createElement('div'); row.className='border-top py-2'; const name=document.createElement('strong'); name.textContent=c.fullName || c.username || 'User'; const msg=document.createElement('div'); msg.textContent=c.text || ''; row.append(name,msg); box.appendChild(row); });
+        showModal('newsDetailsAdminModal');
+    }
+
+    function openNewsModal(id) {
+        const d = newsData.find(x => String(x._id) === String(id));
+        if (!d) return;
+        document.getElementById('newsForm').action = '/admin/update-news/' + id;
+        setValue('newsTitle', d.title);
+        setValue('newsDescription', d.description);
+        showModal('newsModal');
+    }
+
+    function setValue(id, value) {
+        const el = document.getElementById(id);
+        if (el) el.value = value || '';
+    }
+
+    function closeViewModal() {
+        const el = document.getElementById('viewRecordModal');
+        if (el) bootstrap.Modal.getOrCreateInstance(el).hide();
+    }
+
+    function viewRecord(title, fields) {
+        const body = document.getElementById('viewRecordBody');
+        document.getElementById('viewRecordTitle').textContent = title;
+        body.innerHTML = fields.map(([label, value]) => `<div class="view-field"><span>${label}</span><strong>${escapeHtml(value || '-')}</strong></div>`).join('');
+        showModal('viewRecordModal');
+    }
+
+    function viewTeacher(index) {
+        const d = teacherData[index] || {};
+        viewRecord('ဆရာ / ဆရာမ အချက်အလက်', [['အမည်',d.name],['ရာထူး',d.position],['မွေးသက္ကရာဇ်',d.dateOfBirth],['မှတ်ပုံတင်',d.nrc],['ဖုန်း',d.phone],['Email',d.email],['ပညာအရည်အချင်း',d.education],['လိပ်စာ',d.address],['အကြောင်းအရာ',d.bio]]);
+    }
+
+    function viewGuide(index) {
+        const d = guideData[index] || {};
+        viewRecord('Guide အချက်အလက်', [['အမည်',d.name],['တာဝန်',d.role],['မွေးသက္ကရာဇ်',d.dateOfBirth],['မှတ်ပုံတင်',d.nrc],['ဖုန်း',d.phone],['အတွေ့အကြုံ',d.experience],['လိပ်စာ',d.address],['အကြောင်းအရာ',d.bio]]);
+    }
+
+    function viewStudent(index) {
+        const d = studentData[index] || {};
+        viewRecord('ကျောင်းသား အချက်အလက်', [['အမည်',d.name],['အသက်',d.age],['ကျား/မ',d.gender],['မွေးသက္ကရာဇ်',d.dateOfBirth],['အတန်း',d.grade],['ကျောင်းဝင်ရက်',d.admissionDate],['ဖခင်',d.fatherName],['မိခင်',d.motherName],['အုပ်ထိန်းသူဖုန်း',d.guardianPhone],['လိပ်စာ',d.address],['မှတ်ချက်',d.notes]]);
+    }
+
+    function viewDonor(index) {
+        const d = donorData[index] || {};
+        viewRecord('အလှူရှင် အချက်အလက်', [['အမည်',d.name],['အလှူအမျိုးအစား',d.donorType],['ရက်စွဲ',d.date],['ဖုန်း',d.phone],['ငွေပမာဏ',d.amount],['ပစ္စည်း',d.item],['လိပ်စာ',d.address],['ရည်ရွယ်ချက်',d.purpose],['မှတ်ချက်',d.notes]]);
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>'"]/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char]));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderPagination('teacherTable', 'teacherPagination');
+        renderPagination('guideTable', 'guidePagination');
+        renderPagination('studentTable', 'studentPagination');
+        renderPagination('donorTable', 'donorPagination');
+        if (document.getElementById('yearlyStudentTable')) renderPagination('yearlyStudentTable', 'yearlyStudentPagination');
+        if (document.getElementById('universityPasserTable')) renderPagination('universityPasserTable', 'universityPasserPagination');
+        if (document.getElementById('monksTable')) renderPagination('monksTable', 'monksPagination');
+        if (document.getElementById('nunsTable')) renderPagination('nunsTable', 'nunsPagination');
+
+
+        document.querySelectorAll('.visibility-switch').forEach((sw) => {
+            sw.addEventListener('change', () => {
+                const label = sw.parentElement.querySelector('.visibility-label');
+                if (label) label.textContent = sw.checked ? 'ဖွင့်ထား' : 'ပိတ်ထား';
+            });
+        });
+
+        const activeTab = <%- JSON.stringify(activeTab || 'overview') %>;
+        const tabMap = {
+            teachers: 'tab-teachers',
+            guides: 'tab-guides',
+            students: 'tab-students',
+            donors: 'tab-donors',
+            'yearly-students': 'tab-yearly-students',
+            'university-passers': 'tab-university-passers',
+            monks: 'tab-monks',
+            nuns: 'tab-nuns'
+        };
+        const tabButton = document.getElementById(tabMap[activeTab]);
+        if (tabButton) bootstrap.Tab.getOrCreateInstance(tabButton).show();
+    });
+
+</script>
+
+
+
+<script>
+/* Collapsible bulk-selection controls for admin record tables */
+(() => {
+ const typeByTable = {teacherTable:'teachers',guideTable:'guides',studentTable:'students',donorTable:'donors',yearlyStudentTable:'yearlyStudents',universityPasserTable:'universityPassers'};
+ Object.entries(typeByTable).forEach(([tableId,type]) => {
+   const table=document.getElementById(tableId); if(!table || !table.tHead || !table.tBodies[0]) return;
+   const head=table.tHead.rows[0]; if(!head) return;
+   const th=document.createElement('th'); th.className='bulk-select-column'; th.innerHTML='<input type="checkbox" aria-label="အားလုံးရွေးရန်" class="form-check-input bulk-select-all">'; head.insertBefore(th,head.firstElementChild);
+   Array.from(table.tBodies[0].rows).forEach(row=>{ if(row.classList.contains('empty-row') || row.querySelector('td[colspan]')) return; const td=row.insertCell(0); td.className='bulk-select-column'; td.innerHTML=`<input type="checkbox" class="form-check-input bulk-row-check" value="${row.dataset.index ?? ''}" aria-label="ဤစာရင်းကိုရွေးရန်">`; });
+   const wrapper=document.createElement('div'); wrapper.className='bulk-selection-wrap mb-3';
+   const toggle=document.createElement('button'); toggle.type='button'; toggle.className='btn btn-outline-primary btn-sm bulk-select-toggle'; toggle.innerHTML='<i class="fa-solid fa-list-check me-1"></i> Select <i class="fa-solid fa-chevron-down ms-1"></i>';
+   const toolbar=document.createElement('div'); toolbar.className='bulk-selection-panel d-none align-items-center justify-content-between flex-wrap gap-2 mt-2 p-3 rounded-3';
+   toolbar.style.cssText='background:var(--bs-tertiary-bg,#f8fafc);border:1px solid var(--bs-border-color,#dee2e6)';
+   toolbar.innerHTML='<span class="text-secondary small bulk-selected-count">စာရင်းများကို ရွေးချယ်ပါ</span><button type="button" class="btn btn-danger btn-sm bulk-delete-btn"><i class="fa-solid fa-trash me-1"></i> ရွေးထားသည်များ ဖျက်ရန်</button>';
+   wrapper.append(toggle,toolbar); table.closest('.content-card')?.insertBefore(wrapper,table.closest('.table-responsive') || table);
+   const all=th.querySelector('input'), checks=()=>Array.from(table.querySelectorAll('.bulk-row-check'));
+   const count=toolbar.querySelector('.bulk-selected-count'), del=toolbar.querySelector('button');
+   const setOpen=(open)=>{toolbar.classList.toggle('d-none',!open);toolbar.classList.toggle('d-flex',open);th.classList.toggle('d-none',!open);table.querySelectorAll('.bulk-select-column').forEach(cell=>cell.classList.toggle('d-none',!open));toggle.innerHTML=`<i class="fa-solid fa-list-check me-1"></i> Select <i class="fa-solid fa-chevron-${open?'up':'down'} ms-1"></i>`;};
+   setOpen(false); toggle.addEventListener('click',()=>setOpen(toolbar.classList.contains('d-none')));
+   function refresh(){const n=checks().filter(c=>c.checked && c.value!=='').length; count.textContent=`ရွေးထားသည် ${n} ခု`; del.disabled=!n; all.checked=checks().length>0 && checks().every(c=>c.checked);}
+   all.addEventListener('change',()=>{checks().forEach(c=>c.checked=all.checked);refresh();}); checks().forEach(c=>c.addEventListener('change',refresh));
+   del.addEventListener('click',()=>{const selected=checks().filter(c=>c.checked && c.value!=='').map(c=>c.value); if(!selected.length)return; if(!confirm(`ရွေးထားသော ${selected.length} ခုကို အပြီးဖျက်မှာ သေချာပါသလား?`))return; const form=document.createElement('form');form.method='POST';form.action='/admin/bulk-delete/'+type;selected.forEach(v=>{const input=document.createElement('input');input.type='hidden';input.name='indices';input.value=v;form.appendChild(input);});document.body.appendChild(form);form.submit();}); refresh();
+ });
+})();
+</script>
+
+
+<script>
+/* Compact, adjustable paging for admin photo/news history tables */
+(()=>{
+ const configs=[{selector:'#photos-sec .content-card .table-responsive > table',label:'ဓာတ်ပုံ',color:'info'},{selector:'#news-sec .content-card .table-responsive > table',label:'သတင်း',color:'info'}];
+ configs.forEach((cfg)=>{const table=document.querySelector(cfg.selector);if(!table||!table.tBodies[0])return;const rows=Array.from(table.tBodies[0].rows).filter(r=>!r.querySelector('td[colspan]'));if(!rows.length)return;const bar=document.createElement('div');bar.className='d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3';bar.innerHTML=`<label class="small text-secondary d-flex align-items-center gap-2">တစ်မျက်နှာတွင် ${cfg.label}<select class="form-select form-select-sm" style="width:auto"><option value="3">၃ ခု</option><option value="6" selected>၆ ခု</option><option value="9">၉ ခု</option><option value="12">၁၂ ခု</option></select> ပြရန်</label><div class="d-flex gap-2 align-items-center"><span class="small text-secondary page-status"></span><div class="d-flex gap-1 page-buttons"></div></div>`;table.closest('.content-card').insertBefore(bar,table.closest('.table-responsive'));const select=bar.querySelector('select'),status=bar.querySelector('.page-status'),buttons=bar.querySelector('.page-buttons');let page=1;function draw(){const per=Number(select.value),pages=Math.max(1,Math.ceil(rows.length/per));page=Math.min(page,pages);rows.forEach((r,i)=>r.style.display=(i>=((page-1)*per)&&i<page*per)?'':'none');status.textContent=`${rows.length} ခုအနက် ${Math.min((page-1)*per+1,rows.length)}–${Math.min(page*per,rows.length)} ခု`;buttons.replaceChildren();for(let i=1;i<=pages;i++){const b=document.createElement('button');b.type='button';b.className='btn btn-sm '+(i===page?'btn-info':'btn-outline-info');b.textContent=i;b.onclick=()=>{page=i;draw()};buttons.appendChild(b)}}select.addEventListener('change',()=>{page=1;draw()});draw();});
+})();
+
+    // Flyout ကို click/tap ဖြင့်ဖွင့်ပိတ်နိုင်ပြီး စာရင်းရွေးပြီးနောက် ပိတ်ပါ။
+    (function () {
+        [['recordsFlyoutWrap','recordsFlyoutTrigger','recordsFlyoutPanel'], ['otherFlyoutWrap','otherFlyoutTrigger','otherFlyoutPanel']].forEach(([wrapId, triggerId, panelId]) => {
+            const wrap = document.getElementById(wrapId);
+            const trigger = document.getElementById(triggerId);
+            const panel = document.getElementById(panelId);
+            if (!wrap || !trigger || !panel) return;
+            const setOpen = (open) => {
+                wrap.classList.toggle('is-open', open);
+                trigger.setAttribute('aria-expanded', String(open));
+            };
+            trigger.addEventListener('click', function (event) {
+                event.stopPropagation();
+                document.querySelectorAll('.nav-flyout-wrap').forEach(other => { if (other !== wrap) { other.classList.remove('is-open'); const t=other.querySelector('.nav-flyout-trigger'); if(t)t.setAttribute('aria-expanded','false'); } });
+                setOpen(!wrap.classList.contains('is-open'));
+            });
+            panel.querySelectorAll('[data-bs-toggle="pill"]').forEach(item => item.addEventListener('click', () => setOpen(false)));
+            panel.querySelectorAll('a.nav-link').forEach(item => item.addEventListener('click', () => setOpen(false)));
+            document.addEventListener('click', event => { if (!wrap.contains(event.target)) setOpen(false); });
+            document.addEventListener('keydown', event => { if (event.key === 'Escape') { setOpen(false); trigger.focus(); } });
+        });
+    })();
+</script>
+
+</body>
+
+</html>

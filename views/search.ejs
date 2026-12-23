@@ -1,0 +1,68 @@
+<%# FILE GUIDE: ကျောင်းဆိုင်ရာ အချက်အလက်များကို ရှာဖွေရန် စာမျက်နှာ။ %>
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ကျောင်းအချက်အလက် ရှာရန်</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body{background:#f5f8f6;color:#24332b}
+    .search-panel{background:#fff;border-radius:14px;box-shadow:0 3px 12px #0001}
+    .table-wrap{background:#fff;border-radius:12px;overflow:auto;box-shadow:0 3px 12px #0001}
+    table{min-width:850px;margin:0}
+    thead th{position:sticky;top:0;z-index:2;background:#168653!important;color:#fff!important;white-space:nowrap}
+    td{vertical-align:middle;max-width:360px;overflow-wrap:anywhere}
+    .result-image{width:86px;height:72px;object-fit:cover;border-radius:8px;border:1px solid #e1e8e3}
+    .no-image{width:86px;height:72px;display:flex;align-items:center;justify-content:center;background:#f0f4f1;color:#738078;border-radius:8px;font-size:12px}
+    .field-line{margin-bottom:4px}.field-line:last-child{margin-bottom:0}.field-name{font-weight:600;color:#42614f}
+  </style>
+    <link rel="stylesheet" href="/css/site-stability.css">
+</head>
+<body>
+  <div class="container py-4">
+    <a href="/" class="btn btn-outline-success mb-3">← ပင်မစာမျက်နှာ</a>
+    <section class="search-panel p-3 p-md-4 mb-4">
+      <h3 class="text-center mb-3">🔎 ကျောင်းအချက်အလက် ရှာရန်</h3>
+      <form action="/search" method="GET" class="input-group">
+        <input name="q" value="<%= q %>" class="form-control" placeholder="ကျောင်းသား၊ ဆရာ၊ Guide၊ အလှူရှင်၊ ကျောင်းဆောင် ရှာရန်..." required>
+        <button class="btn btn-success" type="submit">ရှာမည်</button>
+      </form>
+      <% if (q && results.length) { %>
+        <div class="text-muted mt-3">“<%= q %>” အတွက် <strong><%= results.length %></strong> ခု တွေ့ရှိသည်။</div>
+      <% } %>
+    </section>
+
+    <% if (q && !results.length) { %>
+      <div class="alert alert-warning">“<%= q %>” အတွက် မတွေ့ပါ။ စာလုံးပေါင်းစစ်ပြီး ပြန်ရှာကြည့်ပါ။</div>
+    <% } %>
+
+    <% if (results.length) { %>
+      <div class="table-wrap">
+        <table class="table table-hover table-bordered align-middle">
+          <thead><tr><th>စဉ်</th><th>အမျိုးအစား</th><th>ပုံ</th><th>အမည်</th><th>ဖြည့်ထားသော အချက်အလက်များ</th></tr></thead>
+          <tbody>
+            <% results.forEach((r, index) => { const x = r.item || {}; const image = x.image || x.photo || x.profileImage || ''; %>
+              <tr>
+                <td><%= index + 1 %></td>
+                <td><span class="badge bg-success"><%= r.type %></span></td>
+                <td>
+                  <% if (image) { %><a href="<%= image %>" target="_blank" rel="noopener"><img class="result-image" src="<%= image %>" alt="အချက်အလက်ပုံ"></a>
+                  <% } else { %><div class="no-image">ပုံမရှိပါ</div><% } %>
+                </td>
+                <td><strong><%= x.name || x.title || x.studentName || x.teacherName || '—' %></strong></td>
+                <td>
+                  <% const excluded = ['_id','__v','image','photo','profileImage','password','passwordHash','likedBy','comments']; const entries = Object.entries(x).filter(([key,val]) => !excluded.includes(key) && val !== null && val !== undefined && String(val).trim() !== ''); %>
+                  <% if (entries.length) { entries.forEach(([key,val]) => { %>
+                    <div class="field-line"><span class="field-name"><%= ({name:'အမည်',title:'ခေါင်းစဉ်',phone:'ဖုန်း',address:'လိပ်စာ',date:'ရက်စွဲ',amount:'လှူဒါန်းငွေ',age:'အသက်',grade:'အတန်း',className:'အခန်း',gender:'ကျား/မ',position:'ရာထူး',subject:'ဘာသာရပ်',role:'တာဝန်',description:'ဖော်ပြချက်',detail:'အသေးစိတ်',message:'မှတ်ချက်',year:'ခုနှစ်'})[key] || key %>:</span> <%= typeof val === 'object' ? JSON.stringify(val) : val %></div>
+                  <% }); } else { %>—<% } %>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

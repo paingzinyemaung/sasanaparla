@@ -1,0 +1,640 @@
+<%# FILE GUIDE: ပုံနှိပ်ရန် စာရင်းအမျိုးအစားနှင့် စာရင်းများကို ရွေးချယ်ခြင်း။ %>
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Print / PDF - စာရင်းရွေးချယ်ရန်</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome Icons -->
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        /* ========================================
+           1. အခြေခံစာမျက်နှာ Design
+        ======================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: Arial, "Noto Sans Myanmar", sans-serif;
+        }
+
+        /* စာမျက်နှာအတွင်း အဓိကအကျယ် */
+        .main-container {
+            max-width: 950px;
+        }
+
+        /* ========================================
+           2. ခေါင်းစဉ် Design
+        ======================================== */
+
+        .page-title {
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .page-title i {
+            color: #38bdf8;
+        }
+
+        .page-description {
+            margin-top: 8px;
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* ========================================
+           3. Dashboard Button
+        ======================================== */
+
+        .dashboard-btn {
+            padding: 10px 18px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #64748b;
+            border-radius: 9px;
+            transition: 0.2s ease;
+        }
+
+        .dashboard-btn:hover {
+            color: #ffffff;
+            background-color: #334155;
+            border-color: #94a3b8;
+        }
+
+        /* ========================================
+           4. စာရင်းရွေးချယ်ရန် Card
+        ======================================== */
+
+        .selection-card {
+            padding: 28px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .section-title {
+            margin: 0;
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            margin-top: 7px;
+            margin-bottom: 0;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        /* Card ခေါင်းစဉ်နှင့် အောက်ပိုင်းကြား မျဉ်း */
+        .section-divider {
+            height: 1px;
+            margin: 22px 0;
+            background-color: #475569;
+            border: 0;
+        }
+
+        /* ========================================
+           5. အားလုံးရွေး / ပြန်ဖြုတ် Button များ
+        ======================================== */
+
+        .select-all-btn,
+        .clear-all-btn {
+            padding: 9px 13px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: 0.2s ease;
+        }
+
+        .select-all-btn {
+            color: #7dd3fc;
+            background-color: #082f49;
+            border: 1px solid #0284c7;
+        }
+
+        .select-all-btn:hover {
+            color: #ffffff;
+            background-color: #0369a1;
+        }
+
+        .clear-all-btn {
+            color: #e2e8f0;
+            background-color: #334155;
+            border: 1px solid #64748b;
+        }
+
+        .clear-all-btn:hover {
+            color: #ffffff;
+            background-color: #475569;
+        }
+
+        /* ========================================
+           6. စာရင်းတစ်ခုချင်းစီ၏ ရွေးချယ်စရာ Box
+        ======================================== */
+
+        .list-option {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            min-height: 76px;
+            padding: 15px 18px;
+
+            background-color: #0f172a;
+            border: 1px solid #64748b;
+            border-radius: 12px;
+
+            cursor: pointer;
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        /* Mouse တင်ထားသောအခါ */
+        .list-option:hover {
+            background-color: #172554;
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+        }
+
+        /* Checkbox */
+        .list-checkbox {
+            flex: 0 0 auto;
+            width: 22px;
+            height: 22px;
+            margin: 0;
+
+            background-color: #0f172a;
+            border: 2px solid #94a3b8;
+
+            cursor: pointer;
+        }
+
+        .list-checkbox:checked {
+            background-color: #0284c7;
+            border-color: #38bdf8;
+        }
+
+        .list-checkbox:focus {
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2);
+        }
+
+        /* စာရင်းအမည်နှင့် Icon ပါဝင်သော အပိုင်း */
+        .list-label-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        /* စာရင်းအလိုက် Icon Box */
+        .list-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+
+            color: #7dd3fc;
+            background-color: #082f49;
+            border: 1px solid #075985;
+            border-radius: 10px;
+
+            font-size: 18px;
+        }
+
+        /* စာရင်းအမည်ကို ထင်ရှားစေရန် */
+        .list-name {
+            display: block;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .list-hint {
+            display: block;
+            margin-top: 2px;
+            color: #cbd5e1;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Checkbox ရွေးထားသောအခါ Box အရောင်ပြောင်းရန် */
+        .list-option:has(.list-checkbox:checked) {
+            background-color: #172554;
+            border-color: #38bdf8;
+            box-shadow: inset 0 0 0 1px #38bdf8;
+        }
+
+        /* ========================================
+           7. ရွေးချယ်ထားသော အရေအတွက်
+        ======================================== */
+
+        .selection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 9px 14px;
+            color: #e0f2fe;
+            background-color: #082f49;
+            border: 1px solid #0369a1;
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .selection-status i {
+            color: #38bdf8;
+        }
+
+        /* ========================================
+           8. Print Button
+        ======================================== */
+
+        .print-btn {
+            padding: 13px 22px;
+            color: #ffffff;
+            background-color: #2563eb;
+            border: 1px solid #3b82f6;
+            border-radius: 9px;
+
+            font-size: 15px;
+            font-weight: 800;
+
+            transition: 0.2s ease;
+        }
+
+        .print-btn:hover {
+            color: #ffffff;
+            background-color: #1d4ed8;
+            border-color: #60a5fa;
+        }
+
+        .print-btn:focus {
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+        }
+
+        /* ========================================
+           9. Mobile ဖုန်းမျက်နှာပြင်အတွက်
+        ======================================== */
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 24px;
+            }
+
+            .selection-card {
+                padding: 18px;
+            }
+
+            .section-title {
+                font-size: 18px;
+            }
+
+            .list-option {
+                min-height: 70px;
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .list-name {
+                font-size: 15px;
+            }
+
+            .list-icon {
+                flex-basis: 36px;
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .print-btn {
+                width: 100%;
+            }
+
+            .selection-status {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================================
+         Main Container
+    ======================================== -->
+    <main class="container main-container py-4 py-md-5">
+
+        <!-- စာမျက်နှာခေါင်းစဉ်နှင့် Dashboard Button -->
+        <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h1 class="page-title mb-0">
+                    <i class="fa-solid fa-print me-2"></i>
+                    Print / PDF
+                </h1>
+
+                <p class="page-description mb-0">
+                    ပုံနှိပ်ထုတ်ယူလိုသော စာရင်းများကို ရွေးချယ်ပါ။
+                </p>
+            </div>
+
+            <!-- Dashboard သို့ ပြန်သွားရန် -->
+            <a href="/admin" class="btn dashboard-btn">
+                <i class="fa-solid fa-gauge-high me-2"></i>
+                Dashboard
+            </a>
+
+        </header>
+
+        <!-- ========================================
+             စာရင်းရွေးချယ်ရန် Form
+        ======================================== -->
+        <form
+            class="card selection-card"
+            action="/admin/print/lists"
+            method="get"
+            target="_blank"
+            id="printForm"
+        >
+
+            <!-- Form ခေါင်းစဉ်နှင့် Select All / Clear All -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-list-check me-2 text-info"></i>
+                        စာရင်းရွေးချယ်ရန်
+                    </h2>
+
+                    <p class="section-description">
+                        လိုအပ်သောစာရင်းများ၏ Checkbox ကို အမှန်ခြစ်ပါ။
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <!-- စာရင်းအားလုံးကို ရွေးရန် -->
+                    <button
+                        class="btn select-all-btn"
+                        type="button"
+                        id="selectAll"
+                    >
+                        <i class="fa-solid fa-check-double me-1"></i>
+                        အားလုံးရွေး
+                    </button>
+
+                    <!-- ရွေးချယ်ထားမှုအားလုံး ပြန်ဖြုတ်ရန် -->
+                    <button
+                        class="btn clear-all-btn"
+                        type="button"
+                        id="clearAll"
+                    >
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        ပြန်ဖြုတ်
+                    </button>
+
+                </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ========================================
+                 Server မှ ရရှိလာသော စာရင်းအမျိုးအစားများ
+                 configs ကို server က EJS သို့ ပို့ပေးထားရပါမည်။
+            ======================================== -->
+            <div class="row g-3">
+
+                <% Object.entries(configs).forEach(([key, cfg]) => { %>
+
+                    <div class="col-12 col-md-6">
+
+                        <!-- Checkbox နှင့် စာရင်းအမည် -->
+                        <div class="list-option">
+
+                            <input
+                                class="form-check-input list-checkbox list-check"
+                                type="checkbox"
+                                name="types"
+                                value="<%= key %>"
+                                id="list-<%= key %>"
+                            >
+
+                            <label
+                                class="list-label-content"
+                                for="list-<%= key %>"
+                            >
+
+                                <!-- စာရင်းအမျိုးအစားအတွက် Icon -->
+                                <span class="list-icon">
+                                    <i class="fa-solid fa-folder-open"></i>
+                                </span>
+
+                                <!-- configs ထဲရှိ မူလစာရင်းအမည် -->
+                                <span>
+                                    <span class="list-name">
+                                        <%= cfg.title %>
+                                    </span>
+
+                                    <span class="list-hint">
+                                        ဤစာရင်းကို Print / PDF ထုတ်ယူရန် ရွေးပါ။
+                                    </span>
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ========================================
+                 ရွေးချယ်မှုအခြေအနေနှင့် Print Button
+            ======================================== -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <!-- ရွေးထားသော စာရင်းအရေအတွက် -->
+                <div class="selection-status" aria-live="polite">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="selectedCount">
+                        စာရင်း မရွေးရသေးပါ
+                    </span>
+                </div>
+
+                <!-- ရွေးထားသော စာရင်းများကို Print လုပ်ရန် -->
+                <button
+                    class="btn print-btn"
+                    type="submit"
+                >
+                    <i class="fa-solid fa-print me-2"></i>
+                    ရွေးထားတာကို Print / PDF
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <!-- ========================================
+         JavaScript
+         Checkbox များကို ရွေးချယ်ခြင်း၊ ပြန်ဖြုတ်ခြင်း၊
+         အရေအတွက်ပြသခြင်းနှင့် Form စစ်ဆေးခြင်း
+    ======================================== -->
+    <script>
+        // စာရင်းရွေးချယ်ရန် Checkbox အားလုံးကို ရယူခြင်း
+        const checks = Array.from(
+            document.querySelectorAll(".list-check")
+        );
+
+        // ရွေးထားသော အရေအတွက်ပြသမည့် Element
+        const count = document.getElementById("selectedCount");
+
+        // အားလုံးရွေး Button
+        const selectAllButton = document.getElementById("selectAll");
+
+        // ပြန်ဖြုတ် Button
+        const clearAllButton = document.getElementById("clearAll");
+
+        // Form
+        const printForm = document.getElementById("printForm");
+
+
+        /* ----------------------------------------
+           ရွေးထားသော စာရင်းအရေအတွက်ကို ပြသခြင်း
+        ---------------------------------------- */
+        function updateSelectedCount() {
+
+            // အမှန်ခြစ်ထားသော Checkbox အရေအတွက်
+            const selectedTotal = checks.filter(
+                checkbox => checkbox.checked
+            ).length;
+
+            // အရေအတွက်အလိုက် စာသားပြောင်းလဲခြင်း
+            if (selectedTotal === 0) {
+
+                count.textContent = "စာရင်း မရွေးရသေးပါ";
+
+            } else {
+
+                count.textContent =
+                    `${selectedTotal} ခု ရွေးထားသည်`;
+
+            }
+        }
+
+
+        /* ----------------------------------------
+           စာရင်းအားလုံးကို ရွေးချယ်ခြင်း
+        ---------------------------------------- */
+        selectAllButton.addEventListener("click", function () {
+
+            checks.forEach(function (checkbox) {
+                checkbox.checked = true;
+            });
+
+            // ရွေးထားသော အရေအတွက်ကို ပြန်လည်ပြသခြင်း
+            updateSelectedCount();
+
+        });
+
+
+        /* ----------------------------------------
+           ရွေးထားသော စာရင်းအားလုံးကို ပြန်ဖြုတ်ခြင်း
+        ---------------------------------------- */
+        clearAllButton.addEventListener("click", function () {
+
+            checks.forEach(function (checkbox) {
+                checkbox.checked = false;
+            });
+
+            // အရေအတွက်ကို ပြန်လည်ပြသခြင်း
+            updateSelectedCount();
+
+        });
+
+
+        /* ----------------------------------------
+           Checkbox တစ်ခုချင်း ပြောင်းလဲတိုင်း
+           အရေအတွက်ကို အလိုအလျောက်ပြောင်းလဲခြင်း
+        ---------------------------------------- */
+        checks.forEach(function (checkbox) {
+
+            checkbox.addEventListener("change", function () {
+                updateSelectedCount();
+            });
+
+        });
+
+
+        /* ----------------------------------------
+           Print မလုပ်မီ စာရင်းရွေးထားခြင်း ရှိ၊ မရှိ စစ်ဆေးခြင်း
+        ---------------------------------------- */
+        printForm.addEventListener("submit", function (event) {
+
+            // အနည်းဆုံး Checkbox တစ်ခု ရွေးထားရပါမည်
+            const hasSelection = checks.some(
+                checkbox => checkbox.checked
+            );
+
+            // စာရင်းမရွေးထားပါက Form ပို့ခြင်းကို တားဆီးခြင်း
+            if (!hasSelection) {
+
+                event.preventDefault();
+
+                alert(
+                    "Print လုပ်ရန် စာရင်းအနည်းဆုံးတစ်ခု ရွေးပါ။"
+                );
+
+            }
+
+        });
+
+
+        /* ----------------------------------------
+           စာမျက်နှာစဖွင့်ချိန်တွင် အရေအတွက်ပြသခြင်း
+        ---------------------------------------- */
+        updateSelectedCount();
+    </script>
+
+</body>
+</html>

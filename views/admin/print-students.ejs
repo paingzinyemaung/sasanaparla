@@ -1,0 +1,212 @@
+<%# FILE GUIDE: ကျောင်းသားစာရင်းကို ပုံနှိပ်ရန် ပြသခြင်း။ %>
+
+<!doctype html>
+<html lang="my">
+
+<head>
+    <!-- မြန်မာစာနှင့် Unicode စာလုံးများ မှန်ကန်စွာပြသရန် -->
+    <meta charset="utf-8">
+
+    <!-- ဖုန်း၊ Tablet နှင့် ကွန်ပျူတာများအတွက် Responsive ဖြစ်စေရန် -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Browser Tab တွင် ပြသမည့် ခေါင်းစဉ် -->
+    <title>ကျောင်းသားစာရင်း</title>
+
+    <style>
+        /* စာမျက်နှာတစ်ခုလုံး၏ ပုံစံ */
+        body {
+            font-family: Arial, 'Noto Sans Myanmar', sans-serif;
+            color: #111;
+            margin: 24px;
+        }
+
+        /* စာမျက်နှာခေါင်းစဉ်ကို အလယ်တွင်ထားရန် */
+        h2 {
+            text-align: center;
+        }
+
+        /* ဇယားတစ်ခုလုံး၏ ပုံစံ */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        /* ဇယားအတွင်းရှိ ခေါင်းစဉ်နှင့် အချက်အလက် Cell များ */
+        th,
+        td {
+            border: 1px solid #777;
+            padding: 7px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* ဇယားခေါင်းစဉ်၏ နောက်ခံအရောင် */
+        th {
+            background: #eee;
+        }
+
+        /* Print နှင့် Dashboard ခလုတ်များပါဝင်သော အပိုင်း */
+        .actions {
+            margin-bottom: 18px;
+        }
+
+        /* Print / PDF ထုတ်သည့်အခါ အသုံးပြုမည့် CSS */
+        @media print {
+
+            /* Print ထုတ်ရာတွင် ခလုတ်များကို ဖျောက်ထားရန် */
+            .actions {
+                display: none;
+            }
+
+            /* Print စာမျက်နှာ၏ ဘေးပတ်လည် အကွာအဝေး */
+            body {
+                margin: 8mm;
+            }
+
+            /* ကျောင်းသားတစ်ဦး၏ အချက်အလက်များကို
+               စာမျက်နှာနှစ်ခုကြားတွင် မခွဲမိစေရန် */
+            tr {
+                break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Print / PDF နှင့် Dashboard သို့သွားရန် ခလုတ်များ -->
+    <div class="actions">
+
+        <!-- Browser Print Window ကို ဖွင့်ရန် -->
+        <button onclick="window.print()">
+            Print / PDF သိမ်းရန်
+        </button>
+
+        <!-- Admin Dashboard သို့ ပြန်သွားရန် -->
+        <a href="/admin">Dashboard</a>
+
+    </div>
+
+    <!-- စာမျက်နှာခေါင်းစဉ် -->
+    <h2>ကျောင်းသားစာရင်း</h2>
+
+    <!--
+        EJS Variables များ
+
+        date           = စာရင်းထုတ်ယူသည့် ရက်စွဲ
+        students.length = ကျောင်းသားစုစုပေါင်းအရေအတွက်
+    -->
+    <p>
+        ထုတ်ယူသည့်ရက်စွဲ: <%= date %>
+        |
+        စုစုပေါင်း: <%= students.length %> ဦး
+    </p>
+
+    <!-- ကျောင်းသားစာရင်းဇယား -->
+    <table>
+
+        <!-- ဇယားခေါင်းစဉ်များ -->
+        <thead>
+            <tr>
+                <th>စဉ်</th>
+                <th>အမည်</th>
+                <th>အတန်း</th>
+                <th>ကျား/မ</th>
+                <th>အသက်</th>
+                <th>အုပ်ထိန်းသူဖုန်း</th>
+                <th>လိပ်စာ</th>
+            </tr>
+        </thead>
+
+        <!-- ကျောင်းသားတစ်ဦးချင်းစီ၏ အချက်အလက်များ -->
+        <tbody>
+
+            <!--
+                students Array ကို Loop ပတ်ခြင်း
+
+                s = လက်ရှိကျောင်းသား၏ အချက်အလက်
+                i = ကျောင်းသား၏ Index (0 မှ စတင်သည်)
+                i + 1 = စာရင်းတွင် ပြသမည့် စဉ်နံပါတ်
+            -->
+            <% students.forEach((s, i) => { %>
+
+                <tr>
+
+                    <!-- စဉ်နံပါတ် -->
+                    <td>
+                        <%= i + 1 %>
+                    </td>
+
+                    <!--
+                        ကျောင်းသားအမည်
+
+                        name မရှိလျှင် studentName ကို စစ်မည်။
+                        ၎င်းလည်းမရှိလျှင် fullName ကို စစ်မည်။
+                        အားလုံးမရှိပါက စာသားအလွတ် ပြမည်။
+                    -->
+                    <td>
+                        <%= s.name || s.studentName || s.fullName || '' %>
+                    </td>
+
+                    <!--
+                        အတန်း သို့မဟုတ် အမျိုးအစား
+
+                        grade မရှိလျှင် class၊
+                        ထို့နောက် category ကို အသုံးပြုမည်။
+                    -->
+                    <td>
+                        <%= s.grade || s.class || s.category || '' %>
+                    </td>
+
+                    <!-- ကျား / မ -->
+                    <td>
+                        <%= s.gender || '' %>
+                    </td>
+
+                    <!-- ကျောင်းသား၏ အသက် -->
+                    <td>
+                        <%= s.age || '' %>
+                    </td>
+
+                    <!--
+                        အုပ်ထိန်းသူ၏ ဖုန်းနံပါတ်
+
+                        guardianPhone မရှိလျှင် phone ကို အသုံးပြုမည်။
+                    -->
+                    <td>
+                        <%= s.guardianPhone || s.phone || '' %>
+                    </td>
+
+                    <!-- နေရပ်လိပ်စာ -->
+                    <td>
+                        <%= s.address || '' %>
+                    </td>
+
+                </tr>
+
+            <% }) %>
+            <!-- ကျောင်းသား Loop ပြီးဆုံး -->
+
+        </tbody>
+    </table>
+
+    <!-- စာမျက်နှာဖွင့်ပြီးနောက် အလိုအလျောက် Print ထုတ်ရန် -->
+    <script>
+        // HTML စာမျက်နှာ Load ပြီးဆုံးသည့်အခါ အလုပ်လုပ်မည်။
+        window.addEventListener('load', () => {
+
+            // URL တွင် ?autoprint ပါဝင်ခြင်း ရှိ၊ မရှိ စစ်ဆေးမည်။
+            const urlParams = new URLSearchParams(location.search);
+
+            if (urlParams.has('autoprint')) {
+
+                // Print Window ကို အလိုအလျောက် ဖွင့်မည်။
+                window.print();
+            }
+        });
+    </script>
+
+</body>
+</html>

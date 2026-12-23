@@ -1,0 +1,656 @@
+<%# FILE GUIDE: ရွေးချယ်ထားသော စာရင်းများကို Excel ဖိုင်အဖြစ် ထုတ်ယူခြင်း။ %>
+<!DOCTYPE html>
+<html lang="my">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Excel Export - စာရင်းရွေးချယ်ရန်</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- Font Awesome Icons -->
+    <link
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        /* ========================================
+           1. အခြေခံစာမျက်နှာ Design
+        ======================================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: Arial, "Noto Sans Myanmar", sans-serif;
+        }
+
+        .main-container {
+            max-width: 950px;
+        }
+
+        /* ========================================
+           2. စာမျက်နှာခေါင်းစဉ်
+        ======================================== */
+
+        .page-title {
+            margin: 0;
+            color: #ffffff;
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .page-title i {
+            color: #4ade80;
+        }
+
+        .page-description {
+            margin-top: 8px;
+            color: #cbd5e1;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        /* ========================================
+           3. Dashboard Button
+        ======================================== */
+
+        .dashboard-btn {
+            padding: 10px 18px;
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 600;
+            border: 1px solid #64748b;
+            border-radius: 9px;
+            transition: 0.2s ease;
+        }
+
+        .dashboard-btn:hover {
+            color: #ffffff;
+            background-color: #334155;
+            border-color: #94a3b8;
+        }
+
+        /* ========================================
+           4. Excel Export Card
+        ======================================== */
+
+        .selection-card {
+            padding: 28px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+        }
+
+        .section-title {
+            margin: 0;
+            color: #ffffff;
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .section-description {
+            margin-top: 7px;
+            margin-bottom: 0;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .section-divider {
+            height: 1px;
+            margin: 22px 0;
+            background-color: #475569;
+            border: 0;
+        }
+
+        /* ========================================
+           5. အားလုံးရွေး / ပြန်ဖြုတ် Button များ
+        ======================================== */
+
+        .select-all-btn,
+        .clear-all-btn {
+            padding: 9px 13px;
+            font-size: 13px;
+            font-weight: 700;
+            border-radius: 8px;
+            transition: 0.2s ease;
+        }
+
+        .select-all-btn {
+            color: #86efac;
+            background-color: #052e16;
+            border: 1px solid #16a34a;
+        }
+
+        .select-all-btn:hover {
+            color: #ffffff;
+            background-color: #166534;
+        }
+
+        .clear-all-btn {
+            color: #e2e8f0;
+            background-color: #334155;
+            border: 1px solid #64748b;
+        }
+
+        .clear-all-btn:hover {
+            color: #ffffff;
+            background-color: #475569;
+        }
+
+        /* ========================================
+           6. စာရင်းတစ်ခုချင်းစီ၏ Selection Box
+        ======================================== */
+
+        .list-option {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+
+            min-height: 76px;
+            padding: 15px 18px;
+
+            background-color: #0f172a;
+            border: 1px solid #64748b;
+            border-radius: 12px;
+
+            cursor: pointer;
+
+            transition:
+                background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        /* Mouse တင်ထားချိန် Design */
+        .list-option:hover {
+            background-color: #052e16;
+            border-color: #4ade80;
+            transform: translateY(-2px);
+        }
+
+        /* Checkbox Design */
+        .list-checkbox {
+            flex: 0 0 auto;
+
+            width: 22px;
+            height: 22px;
+            margin: 0;
+
+            background-color: #0f172a;
+            border: 2px solid #94a3b8;
+
+            cursor: pointer;
+        }
+
+        /* Checkbox ရွေးချယ်ထားချိန် */
+        .list-checkbox:checked {
+            background-color: #16a34a;
+            border-color: #4ade80;
+        }
+
+        .list-checkbox:focus {
+            box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.2);
+        }
+
+        /* စာရင်းအမည်နှင့် Icon */
+        .list-label-content {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            flex: 1;
+            min-width: 0;
+
+            cursor: pointer;
+        }
+
+        /* Excel စာရင်း Icon Box */
+        .list-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex: 0 0 42px;
+            width: 42px;
+            height: 42px;
+
+            color: #86efac;
+            background-color: #052e16;
+            border: 1px solid #166534;
+            border-radius: 10px;
+
+            font-size: 18px;
+        }
+
+        /* စာရင်းအမည်ကို ထင်ရှားစေရန် */
+        .list-name {
+            display: block;
+
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.7;
+
+            overflow-wrap: anywhere;
+        }
+
+        /* စာရင်းအောက်ရှိ ရှင်းလင်းချက် */
+        .list-hint {
+            display: block;
+            margin-top: 2px;
+
+            color: #cbd5e1;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* Checkbox ရွေးထားသော Box ကို အရောင်ပြောင်းခြင်း */
+        .list-option:has(.list-checkbox:checked) {
+            background-color: #052e16;
+            border-color: #4ade80;
+            box-shadow: inset 0 0 0 1px #4ade80;
+        }
+
+        /* ========================================
+           7. ရွေးချယ်ထားသော အရေအတွက်
+        ======================================== */
+
+        .selection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 9px 14px;
+
+            color: #dcfce7;
+            background-color: #052e16;
+            border: 1px solid #16a34a;
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .selection-status i {
+            color: #4ade80;
+        }
+
+        /* ========================================
+           8. Excel Download Button
+        ======================================== */
+
+        .download-btn {
+            padding: 13px 22px;
+
+            color: #ffffff;
+            background-color: #16a34a;
+            border: 1px solid #22c55e;
+            border-radius: 9px;
+
+            font-size: 15px;
+            font-weight: 800;
+
+            transition: 0.2s ease;
+        }
+
+        .download-btn:hover {
+            color: #ffffff;
+            background-color: #15803d;
+            border-color: #4ade80;
+        }
+
+        .download-btn:focus {
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+        }
+
+        /* ========================================
+           9. Mobile Screen အတွက် Responsive Design
+        ======================================== */
+
+        @media (max-width: 576px) {
+            .page-title {
+                font-size: 24px;
+            }
+
+            .selection-card {
+                padding: 18px;
+            }
+
+            .section-title {
+                font-size: 18px;
+            }
+
+            .list-option {
+                min-height: 70px;
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .list-name {
+                font-size: 15px;
+            }
+
+            .list-icon {
+                flex-basis: 36px;
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+
+            .download-btn {
+                width: 100%;
+            }
+
+            .selection-status {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ========================================
+         Main Container
+    ======================================== -->
+    <main class="container main-container py-4 py-md-5">
+
+        <!-- စာမျက်နှာခေါင်းစဉ်နှင့် Dashboard Button -->
+        <header class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h1 class="page-title">
+                    <i class="fa-solid fa-file-excel me-2"></i>
+                    Excel Export
+                </h1>
+
+                <p class="page-description mb-0">
+                    Excel ဖိုင်အဖြစ် Download လုပ်လိုသော စာရင်းများကို ရွေးချယ်ပါ။
+                </p>
+            </div>
+
+            <!-- Dashboard သို့ ပြန်သွားရန် -->
+            <a href="/admin" class="btn dashboard-btn">
+                <i class="fa-solid fa-gauge-high me-2"></i>
+                Dashboard
+            </a>
+
+        </header>
+
+        <!-- ========================================
+             စာရင်းရွေးချယ်ရန် Form
+        ======================================== -->
+        <form
+            class="card selection-card"
+            action="/admin/export/lists.xlsx"
+            method="get"
+            id="exportForm"
+        >
+
+            <!-- Form ခေါင်းစဉ်နှင့် ရွေးချယ်မှု Button များ -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <div>
+                    <h2 class="section-title">
+                        <i class="fa-solid fa-list-check me-2 text-success"></i>
+                        စာရင်းရွေးချယ်ရန်
+                    </h2>
+
+                    <p class="section-description">
+                        Download လုပ်လိုသော စာရင်းများကို အမှန်ခြစ်ရွေးပါ။
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <!-- စာရင်းအားလုံးကို ရွေးချယ်ရန် -->
+                    <button
+                        class="btn select-all-btn"
+                        type="button"
+                        id="selectAll"
+                    >
+                        <i class="fa-solid fa-check-double me-1"></i>
+                        အားလုံးရွေး
+                    </button>
+
+                    <!-- ရွေးထားသော စာရင်းများကို ပြန်ဖြုတ်ရန် -->
+                    <button
+                        class="btn clear-all-btn"
+                        type="button"
+                        id="clearAll"
+                    >
+                        <i class="fa-solid fa-xmark me-1"></i>
+                        ပြန်ဖြုတ်
+                    </button>
+
+                </div>
+
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ========================================
+                 Server မှပေးပို့သော စာရင်းအမျိုးအစားများ
+                 configs ကို Server က EJS သို့ ပို့ထားရပါမည်။
+            ======================================== -->
+            <div class="row g-3">
+
+                <% Object.entries(configs).forEach(([key, cfg]) => { %>
+
+                    <div class="col-12 col-md-6">
+
+                        <!-- စာရင်းတစ်ခုချင်းစီ၏ Selection Box -->
+                        <div class="list-option">
+
+                            <!-- စာရင်းရွေးချယ်ရန် Checkbox -->
+                            <input
+                                class="form-check-input list-checkbox list-check"
+                                type="checkbox"
+                                name="types"
+                                value="<%= key %>"
+                                id="list-<%= key %>"
+                            >
+
+                            <!-- Checkbox ကို စာရင်းအမည်နှင့် ချိတ်ဆက်ထားခြင်း -->
+                            <label
+                                class="list-label-content"
+                                for="list-<%= key %>"
+                            >
+
+                                <!-- Excel Icon -->
+                                <span class="list-icon">
+                                    <i class="fa-solid fa-file-excel"></i>
+                                </span>
+
+                                <!-- configs ထဲရှိ မူလစာရင်းအမည် -->
+                                <span>
+                                    <span class="list-name">
+                                        <%= cfg.title %>
+                                    </span>
+
+                                    <span class="list-hint">
+                                        ဤစာရင်းကို Excel ဖိုင်အဖြစ် Download လုပ်ရန် ရွေးပါ။
+                                    </span>
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ========================================
+                 ရွေးချယ်ထားသော အရေအတွက်နှင့် Download Button
+            ======================================== -->
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                <!-- ရွေးထားသော စာရင်းအရေအတွက်ကို ပြသရန် -->
+                <div class="selection-status" aria-live="polite">
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <span id="selectedCount">
+                        စာရင်း မရွေးရသေးပါ
+                    </span>
+                </div>
+
+                <!-- ရွေးထားသော စာရင်းများကို Excel အဖြစ် Download လုပ်ရန် -->
+                <button
+                    class="btn download-btn"
+                    type="submit"
+                >
+                    <i class="fa-solid fa-download me-2"></i>
+                    ရွေးထားသောစာရင်း Download
+                </button>
+
+            </div>
+
+        </form>
+
+    </main>
+
+    <!-- ========================================
+         JavaScript
+         1. အားလုံးရွေးခြင်း
+         2. အားလုံးပြန်ဖြုတ်ခြင်း
+         3. ရွေးထားသောအရေအတွက် ပြသခြင်း
+         4. Download မလုပ်မီ စစ်ဆေးခြင်း
+    ======================================== -->
+    <script>
+        // စာရင်း Checkbox အားလုံးကို ရယူခြင်း
+        const checks = Array.from(
+            document.querySelectorAll(".list-check")
+        );
+
+        // ရွေးထားသော အရေအတွက်ပြသမည့် Element
+        const count = document.getElementById("selectedCount");
+
+        // အားလုံးရွေး Button
+        const selectAllButton = document.getElementById("selectAll");
+
+        // ပြန်ဖြုတ် Button
+        const clearAllButton = document.getElementById("clearAll");
+
+        // Export Form
+        const exportForm = document.getElementById("exportForm");
+
+
+        /* ----------------------------------------
+           ရွေးထားသော စာရင်းအရေအတွက် ပြသခြင်း
+        ---------------------------------------- */
+        function updateSelectedCount() {
+
+            // အမှန်ခြစ်ထားသော Checkbox များကို ရေတွက်ခြင်း
+            const selectedTotal = checks.filter(
+                checkbox => checkbox.checked
+            ).length;
+
+            // ရွေးထားသောအရေအတွက်အလိုက် စာသားပြောင်းခြင်း
+            if (selectedTotal === 0) {
+
+                count.textContent = "စာရင်း မရွေးရသေးပါ";
+
+            } else {
+
+                count.textContent =
+                    `${selectedTotal} ခု ရွေးထားသည်`;
+
+            }
+        }
+
+
+        /* ----------------------------------------
+           စာရင်းအားလုံးကို ရွေးချယ်ခြင်း
+        ---------------------------------------- */
+        selectAllButton.addEventListener("click", function () {
+
+            checks.forEach(function (checkbox) {
+                checkbox.checked = true;
+            });
+
+            // အရေအတွက်ကို ပြန်လည်ပြသခြင်း
+            updateSelectedCount();
+
+        });
+
+
+        /* ----------------------------------------
+           ရွေးထားသော စာရင်းအားလုံးကို ပြန်ဖြုတ်ခြင်း
+        ---------------------------------------- */
+        clearAllButton.addEventListener("click", function () {
+
+            checks.forEach(function (checkbox) {
+                checkbox.checked = false;
+            });
+
+            // အရေအတွက်ကို ပြန်လည်ပြသခြင်း
+            updateSelectedCount();
+
+        });
+
+
+        /* ----------------------------------------
+           Checkbox ပြောင်းလဲတိုင်း အရေအတွက်ပြောင်းခြင်း
+        ---------------------------------------- */
+        checks.forEach(function (checkbox) {
+
+            checkbox.addEventListener("change", function () {
+                updateSelectedCount();
+            });
+
+        });
+
+
+        /* ----------------------------------------
+           Download မလုပ်မီ စာရင်းရွေးထားမှု စစ်ဆေးခြင်း
+        ---------------------------------------- */
+        exportForm.addEventListener("submit", function (event) {
+
+            // အနည်းဆုံး စာရင်းတစ်ခု ရွေးထားသလား စစ်ဆေးခြင်း
+            const hasSelection = checks.some(
+                checkbox => checkbox.checked
+            );
+
+            // မရွေးထားပါက Form ပို့ခြင်းကို တားဆီးခြင်း
+            if (!hasSelection) {
+
+                event.preventDefault();
+
+                alert(
+                    "Download လုပ်ရန် စာရင်းအနည်းဆုံးတစ်ခု ရွေးပါ။"
+                );
+
+            }
+
+        });
+
+
+        /* ----------------------------------------
+           စာမျက်နှာစဖွင့်ချိန်တွင် အရေအတွက်ပြသခြင်း
+        ---------------------------------------- */
+        updateSelectedCount();
+    </script>
+
+</body>
+</html>

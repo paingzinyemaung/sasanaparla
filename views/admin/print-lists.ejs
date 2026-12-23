@@ -1,0 +1,587 @@
+<%# FILE GUIDE: ရွေးချယ်ထားသော စာရင်းများကို ပုံနှိပ်ရန် ပြင်ဆင်ခြင်း။ %>
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ရွေးချယ်ထားသော ကျောင်းစာရင်းများ</title>
+
+    <style>
+        /* ===== Basic Settings ===== */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            font-family: Arial, "Noto Sans Myanmar", sans-serif;
+            color: #263449;
+            background: #f3f6fb;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        /* ===== Main Container ===== */
+        .page-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 28px;
+            background: #ffffff;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(15, 35, 75, 0.08);
+        }
+
+        /* ===== Action Buttons ===== */
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .actions a,
+        .actions button {
+            display: inline-block;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 7px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .print-button {
+            color: #ffffff;
+            background: #2563eb;
+        }
+
+        .print-button:hover {
+            background: #1d4ed8;
+        }
+
+        .back-button {
+            color: #ffffff;
+            background: #475569;
+        }
+
+        .back-button:hover {
+            background: #334155;
+        }
+
+        .dashboard-button {
+            color: #1d4ed8;
+            background: #e8efff;
+        }
+
+        .dashboard-button:hover {
+            background: #d8e5ff;
+        }
+
+        /* ===== Page Heading ===== */
+        .page-heading {
+            margin: 0;
+            padding: 0 0 14px;
+            color: #1e40af;
+            text-align: center;
+            font-size: 27px;
+            font-weight: 800;
+            line-height: 1.6;
+            border-bottom: 3px solid #2563eb;
+        }
+
+        .heading-decoration {
+            width: 90px;
+            height: 4px;
+            margin: 0 auto 18px;
+            background: #60a5fa;
+            border-radius: 10px;
+        }
+
+        .meta {
+            margin: 12px 0 28px;
+            color: #64748b;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        /* ===== List Sections ===== */
+        .list-block {
+            margin: 28px 0;
+            padding: 18px;
+            border: 1px solid #dbe5f2;
+            border-radius: 10px;
+            background: #ffffff;
+            break-inside: auto;
+        }
+
+        .list-block h3 {
+            margin: 0 0 14px;
+            padding: 10px 14px;
+            color: #1e40af;
+            background: #edf4ff;
+            border-left: 5px solid #2563eb;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* ===== Table ===== */
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            margin-top: 8px;
+            background: #ffffff;
+        }
+
+        th,
+        td {
+            padding: 9px 7px;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+            vertical-align: top;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        th {
+            color: #ffffff;
+            background: #2563eb;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f5f8ff;
+        }
+
+        tbody tr:hover {
+            background: #eaf2ff;
+        }
+
+        /* Column widths */
+        .col-no {
+            width: 5%;
+            text-align: center;
+        }
+
+        .col-name {
+            width: 23%;
+        }
+
+        .col-category {
+            width: 17%;
+        }
+
+        .col-phone {
+            width: 16%;
+        }
+
+        .col-year {
+            width: 15%;
+        }
+
+        .col-address {
+            width: 24%;
+        }
+
+        /* ===== Empty Message ===== */
+        .empty {
+            margin: 12px 0;
+            padding: 14px;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 6px;
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* ===== Footer ===== */
+        .page-footer {
+            margin-top: 30px;
+            padding-top: 12px;
+            color: #94a3b8;
+            text-align: center;
+            font-size: 11px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* ===== Responsive Screen ===== */
+        @media screen and (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .page-container {
+                padding: 14px;
+                border-radius: 8px;
+            }
+
+            .page-heading {
+                font-size: 21px;
+            }
+
+            .list-block {
+                padding: 10px;
+            }
+
+            .actions a,
+            .actions button {
+                padding: 9px 12px;
+            }
+        }
+
+        /* ===== A4 Landscape Printing ===== */
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
+
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                color: #111827;
+                background: #ffffff;
+                font-size: 11px;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .page-container {
+                max-width: none;
+                margin: 0;
+                padding: 0;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+            }
+
+            .actions {
+                display: none !important;
+            }
+
+            .page-heading {
+                padding-bottom: 8px;
+                color: #1e40af;
+                font-size: 21px;
+                border-bottom: 2px solid #2563eb;
+            }
+
+            .heading-decoration {
+                height: 3px;
+                margin-bottom: 10px;
+            }
+
+            .meta {
+                margin: 8px 0 18px;
+                font-size: 10px;
+            }
+
+            .list-block {
+                margin: 0;
+                padding: 0;
+                border: none;
+                border-radius: 0;
+                box-shadow: none;
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .list-block:first-of-type {
+                break-before: auto;
+                page-break-before: auto;
+            }
+
+            .list-block h3 {
+                margin: 0 0 8px;
+                padding: 7px 9px;
+                font-size: 13px;
+                border-radius: 0;
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            .table-wrapper {
+                overflow: visible;
+            }
+
+            table {
+                width: 100%;
+                margin-top: 5px;
+                border-collapse: collapse;
+                table-layout: fixed;
+            }
+
+            th,
+            td {
+                padding: 6px 5px;
+                color: #111827;
+                border: 1px solid #64748b;
+                font-size: 10px;
+                overflow-wrap: anywhere;
+            }
+
+            th {
+                color: #ffffff !important;
+                background: #2563eb !important;
+                text-align: center;
+            }
+
+            tbody tr:nth-child(even) {
+                background: #f1f5f9 !important;
+            }
+
+            tbody tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            thead {
+                display: table-header-group;
+            }
+
+            tfoot {
+                display: table-footer-group;
+            }
+
+            .empty {
+                padding: 8px;
+                font-size: 10px;
+            }
+
+            .page-footer {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-container">
+
+        <!-- Action Buttons -->
+        <div class="actions">
+            <button
+                type="button"
+                class="print-button"
+                onclick="window.print()">
+                Print / PDF သိမ်းရန်
+            </button>
+
+            <a href="/admin/print" class="back-button">
+                စာရင်းပြန်ရွေးရန်
+            </a>
+
+            <a href="/admin" class="dashboard-button">
+                Dashboard
+            </a>
+        </div>
+
+        <!-- Page Heading -->
+        <header>
+            <h1 class="page-heading">
+                ရွေးချယ်ထားသော ကျောင်းစာရင်းများ
+            </h1>
+
+            <div class="heading-decoration"></div>
+
+            <p class="meta">
+                ထုတ်ယူသည့်ရက်စွဲ: <%= date %>
+                &nbsp; | &nbsp;
+                စာရင်းအမျိုးအစား: <%= lists.length %> ခု
+            </p>
+        </header>
+
+        <%
+            const fields = [
+                {
+                    key: 'name',
+                    label: 'ကျောင်းသားအမည်',
+                    width: 'col-name',
+                    aliases: [
+                        'name',
+                        'studentName',
+                        'fullName',
+                        'teacherName',
+                        'guideName',
+                        'donorName',
+                        'title'
+                    ]
+                },
+                {
+                    key: 'category',
+                    label: 'အတန်း / Category',
+                    width: 'col-category',
+                    aliases: [
+                        'grade',
+                        'class',
+                        'category',
+                        'type',
+                        'position'
+                    ]
+                },
+                {
+                    key: 'phone',
+                    label: 'ဖုန်းနံပါတ်',
+                    width: 'col-phone',
+                    aliases: [
+                        'guardianPhone',
+                        'phone',
+                        'parentPhone',
+                        'contactPhone',
+                        'telephone',
+                        'mobile'
+                    ]
+                },
+                {
+                    key: 'year',
+                    label: 'ပညာသင်နှစ်',
+                    width: 'col-year',
+                    aliases: [
+                        'academicYear',
+                        'schoolYear',
+                        'year',
+                        'academic_year'
+                    ]
+                },
+                {
+                    key: 'address',
+                    label: 'နေရပ်လိပ်စာ',
+                    width: 'col-address',
+                    aliases: [
+                        'address',
+                        'township',
+                        'location',
+                        'village'
+                    ]
+                }
+            ];
+
+            function getField(row, aliases) {
+                for (const key of aliases) {
+                    if (
+                        row[key] !== undefined &&
+                        row[key] !== null &&
+                        String(row[key]).trim() !== ''
+                    ) {
+                        const value = row[key];
+
+                        if (
+                            typeof value === 'object' &&
+                            value !== null
+                        ) {
+                            return JSON.stringify(value);
+                        }
+
+                        return String(value);
+                    }
+                }
+
+                return '';
+            }
+        %>
+
+        <!-- Selected Lists -->
+        <% lists.forEach((list, index) => {
+            const rows = list.rows || [];
+
+            const visibleFields = fields.filter(field =>
+                rows.some(row =>
+                    getField(row, field.aliases) !== ''
+                )
+            );
+        %>
+
+            <section class="list-block">
+
+                <h3>
+                    <%= index + 1 %>.
+                    <%= list.title %>
+                    (စုစုပေါင်း <%= rows.length %> ဦး)
+                </h3>
+
+                <% if (rows.length === 0) { %>
+
+                    <p class="empty">
+                        ဤစာရင်းတွင် အချက်အလက်မရှိပါ။
+                    </p>
+
+                <% } else if (visibleFields.length === 0) { %>
+
+                    <p class="empty">
+                        ရွေးထားသော အရေးကြီးအချက်အလက်များ
+                        မတွေ့ပါ။
+                    </p>
+
+                <% } else { %>
+
+                    <div class="table-wrapper">
+                        <table>
+                            <colgroup>
+                                <col class="col-no">
+
+                                <% visibleFields.forEach(field => { %>
+                                    <col class="<%= field.width %>">
+                                <% }) %>
+                            </colgroup>
+
+                            <thead>
+                                <tr>
+                                    <th class="col-no">စဉ်</th>
+
+                                    <% visibleFields.forEach(field => { %>
+                                        <th>
+                                            <%= field.label %>
+                                        </th>
+                                    <% }) %>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <% rows.forEach((row, rowIndex) => { %>
+                                    <tr>
+                                        <td class="col-no">
+                                            <%= rowIndex + 1 %>
+                                        </td>
+
+                                        <% visibleFields.forEach(field => { %>
+                                            <td>
+                                                <%= getField(
+                                                    row,
+                                                    field.aliases
+                                                ) %>
+                                            </td>
+                                        <% }) %>
+                                    </tr>
+                                <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+
+                <% } %>
+
+            </section>
+
+        <% }) %>
+
+        <footer class="page-footer">
+            SaSaNaParLaPrahetaSchool
+        </footer>
+
+    </div>
+</body>
+</html>
+

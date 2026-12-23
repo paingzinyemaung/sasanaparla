@@ -1,0 +1,114 @@
+<%# FILE GUIDE: Admin အကောင့်စာရင်းသွင်းခြင်း သို့မဟုတ် အကောင့်ဆိုင်ရာ ပြင်ဆင်ခြင်း။ %>
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= mode === "add" ? "Add Admin Registration" : "Change Admin Registration" %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: #0f172a; min-height: 100vh; }
+        .register-card { background: #1e293b; border: 1px solid #334155; color: #f8fafc; }
+        .form-control { background: #0f172a; border-color: #334155; color: #fff; }
+        .form-control:focus { background: #0f172a; color: #fff; border-color: #38bdf8; box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+        .form-control::placeholder { color: #64748b; }
+        .form-label { color: #cbd5e1; }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card shadow register-card p-4">
+
+                <h3 class="text-center mb-4">
+                    <i class="fa-solid fa-user-shield me-2"></i>
+                    <%= mode === "add" ? "Add Registration — Admin အကောင့်အသစ်" : "Change Registration — လက်ရှိအကောင့်ပြောင်းရန်" %>
+                </h3>
+
+                <% if (error) { %>
+                    <div class="alert alert-danger">
+                        <%= error %>
+                    </div>
+                <% } %>
+
+                <% if (typeof success !== 'undefined' && success) { %><div class="alert alert-success">Admin အကောင့်အသစ် ဖွင့်ပြီးပါပြီ။</div><% } %>
+                <div class="d-flex gap-2 flex-wrap mb-3">
+                    <a href="/admin/register/change" class="btn btn-sm <%= mode === 'change' ? 'btn-info' : 'btn-outline-info' %>">Change Registration</a>
+                    <a href="/admin/register/add" class="btn btn-sm <%= mode === 'add' ? 'btn-info' : 'btn-outline-info' %>">Add Registration</a>
+                    <a href="/admin/register/delete" class="btn btn-sm btn-outline-danger">Admin ဖျက်ရန်</a>
+                    <a href="/admin" class="btn btn-sm btn-outline-light ms-auto">Dashboard</a>
+                </div>
+                <div class="alert alert-secondary">Admin အကောင့်အရေအတွက်: <strong><%= adminCount %> / 2</strong></div>
+                <form action="/admin/register" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="mode" value="<%= mode %>">
+
+                    <div class="mb-3">
+                        <label class="form-label">ပိုင်ရှင်အမည် *</label>
+                        <input name="fullName" class="form-control" placeholder="ပိုင်ရှင်အမည်" value="<%= adminUser?.profile?.fullName || '' %>" <%= mode === 'add' ? '' : 'required' %>>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Username *</label>
+                        <input name="username" class="form-control" placeholder="Username" value="<%= adminUser?.username || '' %>" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" placeholder="Email" value="<%= adminUser?.profile?.email || '' %>">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <input name="phone" class="form-control" placeholder="Phone" value="<%= adminUser?.profile?.phone || '' %>">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">လိပ်စာ</label>
+                        <textarea name="address" class="form-control" rows="2" placeholder="လိပ်စာ"><%= adminUser?.profile?.address || '' %></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">ပိုင်ရှင်အကြောင်း</label>
+                        <textarea name="bio" class="form-control" rows="3" placeholder="ပိုင်ရှင်အကြောင်း"><%= adminUser?.profile?.bio || '' %></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Profile Picture</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <div class="form-text text-secondary">JPG, PNG စသည့် image file များ ထည့်နိုင်ပါသည်။</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Password *</label>
+                        <input type="password" name="password" class="form-control" placeholder="<%= mode === 'add' ? 'Admin အကောင့်အသစ်၏ Password' : 'မပြောင်းလိုပါက ဗလာထားပါ' %>" <%= mode === 'add' ? 'required' : '' %>>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password *</label>
+                        <input type="password" name="confirmPassword" class="form-control" placeholder="Password ပြန်ဖြည့်ပါ" <%= mode === 'add' ? 'required' : '' %>>
+                    </div>
+
+                    <button class="btn btn-primary w-100" <%= mode === 'add' && adminCount >= 2 ? 'disabled' : '' %>>
+                        <%= mode === 'add' ? 'Admin အကောင့်အသစ် ဖွင့်မည်' : 'ပြောင်းလဲမှု သိမ်းမည်' %>
+                    </button>
+
+                </form>
+
+                <div class="alert alert-info mt-3">Admin အကောင့် အများဆုံး ၂ ခုသာ ဖွင့်နိုင်ပါသည်။ ၂ ခု ပြည့်လျှင် အကောင့်အသစ် ထပ်ဖွင့်၍ မရပါ။</div>
+                <div class="text-center mt-3">
+                    <a href="/admin/login" class="text-info">
+                        Admin Login
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
