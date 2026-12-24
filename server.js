@@ -373,10 +373,35 @@ const storage = multer.diskStorage({
   },
 });
 
-const upload = multer({
-  storage: storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-});
+const cloudinary = require('cloudinary').v2;
+
+const localUpload = multer({ storage, limits: { fileSize: 4 * 1024 * 1024 } });
+
+async function toCloudinary(req, res, next) {
+  try {
+    const files = req.file ? [req.file] : Object.values(req.files || {}).flat();
+    for (const file of files) {
+      if (!file.mimetype.startsWith('image/')) continue;
+      const result = await cloudinary.uploader.upload(file.path, {
+        folder: 'sasanaparla',
+      });
+      file.cloudUrl = result.secure_url;
+      await fs.promises.unlink(file.path); // ဒီစာကြောင်း ထည့်ပါ
+    }
+    next();
+  } catch (error) {
+    next(error);
+  }
+}
+
+const upload = {
+  single: (name) => [localUpload.single(name), toCloudinary],
+  fields: (list) => [localUpload.fields(list), toCloudinary],
+};
+
+function fileUrl(file) {
+  return file.cloudUrl || '/uploads/' + file.filename;
+}
 
 // Video files have a separate 1 GB limit; image upload limits stay unchanged.
 const videoUpload = multer({
@@ -1529,7 +1554,7 @@ app.post(
       d.yearlyStudents.push({
         ...req.body,
         year: String(req.body.year || '').trim(),
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
       d.markModified('yearlyStudents');
       await d.save();
@@ -1551,7 +1576,7 @@ app.post(
       d.universityPassers.push({
         ...req.body,
         year: String(req.body.year || '').trim(),
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
       d.markModified('universityPassers');
       await d.save();
@@ -1579,7 +1604,7 @@ app.post(
         ...old,
         ...fields,
         year: String(req.body.year || '').trim(),
-        image: req.file ? '/uploads/' + req.file.filename : old.image || '',
+        image: req.file ? fileUrl(req.file) : old.image || '',
       };
       d.markModified('yearlyStudents');
       await d.save();
@@ -1607,7 +1632,7 @@ app.post(
         ...old,
         ...fields,
         year: String(req.body.year || '').trim(),
-        image: req.file ? '/uploads/' + req.file.filename : old.image || '',
+        image: req.file ? fileUrl(req.file) : old.image || '',
       };
       d.markModified('universityPassers');
       await d.save();
@@ -1710,11 +1735,11 @@ app.post(
       d.history = req.body.history || d.history;
 
       if (req.files && req.files.logo && req.files.logo[0]) {
-        d.logo = '/uploads/' + req.files.logo[0].filename;
+        d.logo = fileUrl(req.files.logo[0]);
       }
 
       if (req.files && req.files.heroImage && req.files.heroImage[0]) {
-        d.heroImage = '/uploads/' + req.files.heroImage[0].filename;
+        d.heroImage = fileUrl(req.files.heroImage[0]);
       }
 
       await d.save();
@@ -1744,7 +1769,7 @@ app.post(
       d.teachers.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('teachers');
@@ -1776,7 +1801,7 @@ app.post(
       d.guides.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('guides');
@@ -1808,7 +1833,7 @@ app.post(
       d.students.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('students');
@@ -1840,7 +1865,7 @@ app.post(
       d.students.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('students');
@@ -1872,7 +1897,7 @@ app.post(
       d.donors.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('donors');
@@ -1904,7 +1929,7 @@ app.post(
       d.donors.push({
         ...req.body,
 
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
       });
 
       d.markModified('donors');
@@ -1941,9 +1966,7 @@ app.post(
       d.teachers[index] = {
         ...oldRecord,
         ...fields,
-        image: req.file
-          ? '/uploads/' + req.file.filename
-          : oldRecord.image || '',
+        image: req.file ? fileUrl(req.file) : oldRecord.image || '',
       };
 
       d.markModified('teachers');
@@ -1998,9 +2021,7 @@ app.post(
       d.guides[index] = {
         ...oldRecord,
         ...fields,
-        image: req.file
-          ? '/uploads/' + req.file.filename
-          : oldRecord.image || '',
+        image: req.file ? fileUrl(req.file) : oldRecord.image || '',
       };
 
       d.markModified('guides');
@@ -2055,9 +2076,7 @@ app.post(
       d.students[index] = {
         ...oldRecord,
         ...fields,
-        image: req.file
-          ? '/uploads/' + req.file.filename
-          : oldRecord.image || '',
+        image: req.file ? fileUrl(req.file) : oldRecord.image || '',
       };
 
       d.markModified('students');
@@ -2112,9 +2131,7 @@ app.post(
       d.donors[index] = {
         ...oldRecord,
         ...fields,
-        image: req.file
-          ? '/uploads/' + req.file.filename
-          : oldRecord.image || '',
+        image: req.file ? fileUrl(req.file) : oldRecord.image || '',
       };
 
       d.markModified('donors');
@@ -2251,7 +2268,7 @@ app.post(
       const d = await getDefaultData();
       d.videos.push({
         title: String(req.body.title || req.file.originalname).trim(),
-        url: '/uploads/' + req.file.filename,
+        url: fileUrl(req.file),
         filename: req.file.filename,
         size: req.file.size,
         createdAt: new Date(),
@@ -2317,7 +2334,7 @@ app.post(
         return res.status(400).send('ဓာတ်ပုံရွေးပေးပါ။');
       }
 
-      const url = '/uploads/' + req.file.filename;
+      const url = fileUrl(req.file);
 
       d.photos.push({
         title: req.body.title || '',
@@ -2357,7 +2374,7 @@ app.post(
       d.photos[i].title = req.body.title || '';
 
       if (req.file) {
-        const newUrl = '/uploads/' + req.file.filename;
+        const newUrl = fileUrl(req.file);
         d.photos[i].url = newUrl;
         d.photos[i].image = newUrl;
 
@@ -2431,7 +2448,7 @@ app.post(
       await News.create({
         title: req.body.title || '',
         description: req.body.description || req.body.content || '',
-        image: req.file ? '/uploads/' + req.file.filename : '',
+        image: req.file ? fileUrl(req.file) : '',
         likes: 0,
         likedBy: [],
         comments: [],
@@ -2456,7 +2473,7 @@ app.post(
       item.title = req.body.title || '';
       item.description = req.body.description || '';
       if (req.file) {
-        item.image = '/uploads/' + req.file.filename;
+        item.image = fileUrl(req.file);
         if (oldImage.startsWith('/uploads/')) {
           const oldFile = path.join(
             __dirname,
